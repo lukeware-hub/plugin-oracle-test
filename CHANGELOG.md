@@ -10,7 +10,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões: 
   passo, report e lembrete automático) e a tabela do que cada passo da preparação escreve no projeto.
 - `docs/arquitetura/` com cinco diagramas interativos feitos com o Archify (visão geral, publicação,
   preparar o projeto, entrevista e rodada, rodada pelo GitHub): especificação `.json`, página `.html` e
-  prévia `.png`, ligados no README.
+  prévia `.png`, ligados no README. Cada diagrama marca o começo e o fim do fluxo (nós Início e Fim).
 
 ## [2.3.1] - 2026-12-03
 

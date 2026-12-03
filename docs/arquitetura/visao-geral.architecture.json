@@ -53,6 +53,19 @@
   },
   "components": [
     {
+      "id": "inicio",
+      "type": "external",
+      "label": "Início",
+      "pos": [
+        82,
+        240
+      ],
+      "size": [
+        56,
+        56
+      ]
+    },
+    {
       "id": "person",
       "type": "external",
       "label": "Pessoa",
@@ -291,6 +304,19 @@
         160,
         64
       ]
+    },
+    {
+      "id": "fim",
+      "type": "external",
+      "label": "Fim",
+      "pos": [
+        1240,
+        424
+      ],
+      "size": [
+        56,
+        56
+      ]
     }
   ],
   "boundaries": [
@@ -320,6 +346,13 @@
     }
   ],
   "connections": [
+    {
+      "id": "start",
+      "from": "inicio",
+      "to": "person",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
     {
       "id": "ask",
       "from": "person",
@@ -455,6 +488,13 @@
       "variant": "dashed",
       "fromSide": "left",
       "toSide": "right"
+    },
+    {
+      "id": "end",
+      "from": "history",
+      "to": "fim",
+      "fromSide": "right",
+      "toSide": "left"
     }
   ],
   "cards": [

@@ -87,6 +87,7 @@
     }
   ],
   "mainPath": [
+    "inicio",
     "branch",
     "pr",
     "matrix",
@@ -94,9 +95,19 @@
     "scan",
     "merge",
     "tag",
-    "update"
+    "update",
+    "fim"
   ],
   "nodes": [
+    {
+      "id": "inicio",
+      "lane": "ci",
+      "col": 0,
+      "label": "Início",
+      "type": "external",
+      "width": 56,
+      "height": 56
+    },
     {
       "id": "branch",
       "lane": "dev",
@@ -169,9 +180,22 @@
       "type": "security",
       "label": "CI vermelha",
       "sublabel": "sem merge"
+    },
+    {
+      "id": "fim",
+      "lane": "gh",
+      "col": 5,
+      "label": "Fim",
+      "type": "external",
+      "width": 56,
+      "height": 56
     }
   ],
   "edges": [
+    {
+      "from": "inicio",
+      "to": "branch"
+    },
     {
       "from": "branch",
       "to": "pr"
@@ -209,6 +233,10 @@
       "from": "tag",
       "to": "update",
       "label": "nova versão"
+    },
+    {
+      "from": "update",
+      "to": "fim"
     }
   ],
   "cards": [

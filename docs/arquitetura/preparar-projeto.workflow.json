@@ -85,6 +85,7 @@
     }
   ],
   "mainPath": [
+    "inicio",
     "clean",
     "detect",
     "gather",
@@ -95,9 +96,19 @@
     "version",
     "offline",
     "askpr",
-    "pr"
+    "pr",
+    "fim"
   ],
   "nodes": [
+    {
+      "id": "inicio",
+      "lane": "person",
+      "col": 0,
+      "label": "Início",
+      "type": "external",
+      "width": 56,
+      "height": 56
+    },
     {
       "id": "clean",
       "lane": "project",
@@ -211,9 +222,22 @@
       "type": "messagebus",
       "label": "Desfaz o passo",
       "sublabel": "teste ou gofmt falhou"
+    },
+    {
+      "id": "fim",
+      "lane": "scripts",
+      "col": 5,
+      "label": "Fim",
+      "type": "external",
+      "width": 56,
+      "height": 56
     }
   ],
   "edges": [
+    {
+      "from": "inicio",
+      "to": "clean"
+    },
     {
       "from": "clean",
       "to": "detect"
@@ -280,6 +304,10 @@
       "label": "falhou",
       "variant": "security",
       "role": "error"
+    },
+    {
+      "from": "pr",
+      "to": "fim"
     }
   ],
   "cards": [
