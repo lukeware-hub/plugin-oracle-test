@@ -1,0 +1,7 @@
+oracle-diff: export ORACLE_FILTER := $(ORACLE_FILTER)
+oracle-diff:
+	go run -tags oracle ./cmd/oracle-capture --filter "$$ORACLE_FILTER" \
+		--summary-file oracle-diff-summary.md
+
+other:
+	echo ORACLE_JSON_FILE ORACLE_ARGS

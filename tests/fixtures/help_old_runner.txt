@@ -1,0 +1,5 @@
+Usage of oracle-capture:
+  -filter string
+    	Substring
+  -summary-file string
+    	Arquivo Markdown

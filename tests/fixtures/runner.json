@@ -1,0 +1,173 @@
+{
+ "generated_at": "2026-12-03T17:30:00Z",
+ "legacy_url": "https://legacy.example.com",
+ "new_url": "https://new.example.com",
+ "three_way": false,
+ "header_allowlist": [
+  "Content-Type"
+ ],
+ "legacy_auth_scheme": "bearer",
+ "new_auth_scheme": "bearer",
+ "allow_unsanctioned_taxpayer": false,
+ "totals": {
+  "executed": 10,
+  "match": 7,
+  "divergence": 2,
+  "error": 1,
+  "non_deterministic": 0,
+  "determinism_unverified": 10,
+  "accepted_diffs": 0,
+  "match_symmetric_error": 2,
+  "parity_score": 70.0,
+  "parity_score_success_only": 50.0
+ },
+ "scenarios": [
+  {
+   "id": "calc-0",
+   "name": "Cálculo de parcela 0",
+   "category": "calc",
+   "outcome": "match",
+   "legacy_status": 200,
+   "new_status": 200,
+   "legacy_latency_ms": 100,
+   "new_latency_ms": 120,
+   "determinism": "",
+   "symmetric_error": false,
+   "diffs": [],
+   "accepted": []
+  },
+  {
+   "id": "calc-1",
+   "name": "Cálculo de parcela 1",
+   "category": "calc",
+   "outcome": "match",
+   "legacy_status": 200,
+   "new_status": 200,
+   "legacy_latency_ms": 100,
+   "new_latency_ms": 120,
+   "determinism": "",
+   "symmetric_error": false,
+   "diffs": [],
+   "accepted": []
+  },
+  {
+   "id": "calc-2",
+   "name": "Cálculo de parcela 2",
+   "category": "calc",
+   "outcome": "match",
+   "legacy_status": 200,
+   "new_status": 200,
+   "legacy_latency_ms": 100,
+   "new_latency_ms": 120,
+   "determinism": "",
+   "symmetric_error": false,
+   "diffs": [],
+   "accepted": []
+  },
+  {
+   "id": "calc-3",
+   "name": "Cálculo de parcela 3",
+   "category": "calc",
+   "outcome": "match",
+   "legacy_status": 200,
+   "new_status": 200,
+   "legacy_latency_ms": 100,
+   "new_latency_ms": 120,
+   "determinism": "",
+   "symmetric_error": false,
+   "diffs": [],
+   "accepted": []
+  },
+  {
+   "id": "calc-4",
+   "name": "Cálculo de parcela 4",
+   "category": "calc",
+   "outcome": "match",
+   "legacy_status": 200,
+   "new_status": 200,
+   "legacy_latency_ms": 100,
+   "new_latency_ms": 120,
+   "determinism": "",
+   "symmetric_error": false,
+   "diffs": [],
+   "accepted": []
+  },
+  {
+   "id": "neg-0",
+   "name": "Pedido sem valor",
+   "category": "negative",
+   "outcome": "match",
+   "legacy_status": 400,
+   "new_status": 400,
+   "legacy_latency_ms": 100,
+   "new_latency_ms": 120,
+   "determinism": "",
+   "symmetric_error": true,
+   "diffs": [],
+   "accepted": []
+  },
+  {
+   "id": "neg-1",
+   "name": "Pedido com data passada",
+   "category": "negative",
+   "outcome": "match",
+   "legacy_status": 400,
+   "new_status": 400,
+   "legacy_latency_ms": 100,
+   "new_latency_ms": 120,
+   "determinism": "",
+   "symmetric_error": true,
+   "diffs": [],
+   "accepted": []
+  },
+  {
+   "id": "calc-div-0",
+   "name": "Cálculo com juros mensais",
+   "category": "calc",
+   "outcome": "divergence",
+   "legacy_status": 200,
+   "new_status": 200,
+   "legacy_latency_ms": 100,
+   "new_latency_ms": 120,
+   "determinism": "",
+   "symmetric_error": false,
+   "diffs": [
+    {
+     "path": "$.installments[0].amount",
+     "reason": "value",
+     "expected": "1.00",
+     "actual": "1.0"
+    }
+   ],
+   "accepted": []
+  },
+  {
+   "id": "calc-div-1",
+   "name": "Cálculo com tarifa",
+   "category": "calc",
+   "outcome": "divergence",
+   "legacy_status": 200,
+   "new_status": 500,
+   "legacy_latency_ms": 200,
+   "new_latency_ms": 2500,
+   "determinism": "",
+   "symmetric_error": false,
+   "diffs": [],
+   "accepted": []
+  },
+  {
+   "id": "read-err-0",
+   "name": "Consulta de proposta",
+   "category": "read",
+   "outcome": "error",
+   "legacy_status": 0,
+   "new_status": 0,
+   "legacy_latency_ms": 100,
+   "new_latency_ms": 120,
+   "determinism": "",
+   "symmetric_error": false,
+   "diffs": [],
+   "accepted": []
+  }
+ ]
+}
