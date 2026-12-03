@@ -2,6 +2,14 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões: [SemVer](https://semver.org/lang/pt-BR/).
 
+## [2.3.1] - 2026-12-03
+
+### Corrigido
+- O lembrete automático não confunde mais texto entre aspas com um comando: um prompt ou uma lista de
+  ferramentas que cita a rodada viva ou o disparo do workflow não gera aviso falso.
+- `oracle-setup` lista em `env_required` só as variáveis sem as quais a rodada viva não roda (credenciais de
+  cada lado e URL de autenticação sem padrão), não os ajustes opcionais. Achado do reteste em cópia limpa.
+
 ## [2.3.0] - 2026-12-03
 
 ### Adicionado

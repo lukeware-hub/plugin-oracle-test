@@ -4,7 +4,8 @@
 Silent (no output, exit 0) unless all of these hold:
 - an `oracle-test.yml` exists in the event cwd or a parent folder (up to the git root);
 - that config does not set `report_reminder: false` at the top level;
-- one segment of the command (split on &&, ||, ;, | and newlines) is a live run: `make ... oracle-diff`
+- one segment of the command (split on &&, ||, ;, | and newlines, after blanking quoted text, which is data
+  such as a prompt or a tool list) is a live run: `make ... oracle-diff`
   (or the config's `make_target`) or `go run ... oracle-capture`, and not a help or dry run.
 Never fails the tool call: any error ends in exit 0 with no output.
 """
@@ -26,6 +27,7 @@ REMINDER_OFF = re.compile(r"^report_reminder:\s*(?:false|no|off)\s*(?:#.*)?$", r
 MAKE_TARGET = re.compile(r"^\s+make_target:\s*[\"']?([\w.-]+)", re.M)
 CI_WORKFLOW = re.compile(r"^\s+workflow:\s*[\"']?([\w. -]+?)[\"']?\s*(?:#.*)?$", re.M)
 GH_RUN = re.compile(r"\bgh\s+workflow\s+run\b")
+QUOTED = re.compile(r"'[^']*'|\"(?:[^\"\\]|\\.)*\"")
 CI = ("A rodada do teste de comparação foi disparada no GitHub. Acompanhe a execução até terminar, baixe o "
       "resultado (artefato) e acione a skill report-whatsapp do plugin oracle-test para entregar o resumo "
       "simples e o report para o grupo.")
@@ -37,8 +39,13 @@ LATER = ("A rodada viva do teste de comparação começou em segundo plano. Quan
          "report-whatsapp do plugin oracle-test e entregue o resumo simples e o report para o grupo.")
 
 
+def unquoted(command: str) -> str:
+    """The command with quoted text blanked: quoted text is data (a prompt, a tool list), not a command."""
+    return QUOTED.sub('""', command)
+
+
 def is_live(command: str, target: str) -> bool:
-    for segment in SPLIT.split(command):
+    for segment in SPLIT.split(unquoted(command)):
         if HELP_OR_DRY.search(segment):
             continue
         if GO_RUN.search(segment):
@@ -50,7 +57,8 @@ def is_live(command: str, target: str) -> bool:
 
 def is_ci_dispatch(command: str, workflow: str | None) -> bool:
     for segment in SPLIT.split(command):
-        if GH_RUN.search(segment) and not HELP_OR_DRY.search(segment):
+        bare = unquoted(segment)
+        if GH_RUN.search(bare) and not HELP_OR_DRY.search(bare):
             # With live.ci.workflow set, only that workflow counts (a latency workflow is not a parity run).
             if workflow:
                 if workflow in segment:
