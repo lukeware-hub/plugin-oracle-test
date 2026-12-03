@@ -65,7 +65,9 @@ class SkillGuardsTest(unittest.TestCase):
         for needle in ("allowlist", "Never use `--allow-unsanctioned-taxpayer`", "--gen-fixtures", "--three-way",
                        "attest_flag", "--fixture-max-*", "https", "--allowed-hosts", "Authorization",
                        "--header-allowlist", "never a gate", "presence only", "Never ask for the value",
-                       "Never put `VAR=value`", "known_diff", "never \"approved\"", "system temp folder"):
+                       "Never put `VAR=value`", "known_diff", "never \"approved\"", "system temp folder",
+                       "Never start one without the interview", "\"Disparar\"", "AskUserQuestion",
+                       "**Never** fill a credential input", "only** when `live.local_allowed` is true"):
             self.assertIn(needle, text, needle)
 
     def test_no_project_specific_text_in_skills(self):

@@ -41,6 +41,22 @@ sugerida para o Makefile. Até ela entrar, a config guarda o comando direto (`li
 | Rodar tudo | "roda a rodada completa do oracle" |
 | Gerar o report do grupo | "gera o report do oracle" (o lembrete pede isso sozinho) |
 
+## Antes de rodar: as perguntas
+
+Antes de qualquer rodada viva, o Claude faz perguntas com opções, e a recomendada vem primeiro, com o motivo:
+
+1. **Onde rodar:** no GitHub (workflow do projeto) ou nesta máquina. A segunda opção só aparece se o projeto
+   permitir (`live.local_allowed`).
+2. **Quais testes:** todos ou um grupo, com o número de testes de cada um.
+3. **Repetir cada pedido duas vezes no sistema antigo:** separa o ruído do sistema antigo das diferenças
+   reais, mas demora mais.
+4. **Versão do sistema antigo** no ambiente de teste: confirmada ou não. Se não estiver confirmada, o report avisa.
+5. Quando faz sentido: **dados de teste** (padrão ou outro id) e se a execução deve **parar com erro** quando
+   houver diferença.
+
+No fim, ele mostra o resumo e o comando, sem segredo nenhum, e pergunta **"Disparar agora?"**. Nada roda sem
+essa resposta. No GitHub, ele nunca preenche campos de credencial: o workflow usa os segredos do repositório.
+
 ## O que você recebe depois da rodada
 
 1. **Resumo no chat**, em quatro frases: o que rodou, o resultado, o que significa e o próximo passo.

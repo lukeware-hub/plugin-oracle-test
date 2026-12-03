@@ -61,6 +61,62 @@ def make_block(text: str, target: str) -> str | None:
     return "\n".join(block) if block else None
 
 
+WF_NAME = re.compile(r"^name:\s*[\"']?(.+?)[\"']?\s*$", re.M)
+WF_REF = re.compile(r"github\.ref\s*==\s*'refs/heads/([\w./-]+)'")
+WF_ARTIFACT = re.compile(r"^\s*name:\s*([\w.-]*)\$\{\{\s*github\.run_id\s*\}\}", re.M)
+WF_JSON = re.compile(r"--json-file\s+\"?[^\"\s]*?([\w.-]+\.json)")
+SECRET_INPUT = re.compile(r"secret|token|password|client_id|api_key", re.I)
+
+
+def dispatch_inputs(text: str) -> list[str]:
+    """Input names under `workflow_dispatch: inputs:` (indentation based, no YAML parser)."""
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        if re.match(r"^\s*workflow_dispatch:\s*$", line):
+            base = len(line) - len(line.lstrip())
+            j = i + 1
+            while j < len(lines) and not lines[j].strip():
+                j += 1
+            if j >= len(lines) or not re.match(r"^\s*inputs:\s*$", lines[j]):
+                return []
+            inputs_indent = len(lines[j]) - len(lines[j].lstrip())
+            names, child = [], None
+            for ln in lines[j + 1:]:
+                if not ln.strip() or ln.lstrip().startswith("#"):
+                    continue
+                indent = len(ln) - len(ln.lstrip())
+                if indent <= inputs_indent or indent <= base:
+                    break
+                child = indent if child is None else child
+                m = re.match(r"^\s*([\w-]+):\s*$", ln)
+                if indent == child and m:
+                    names.append(m.group(1))
+            return names
+    return []
+
+
+def ci_workflows(root: Path) -> list[dict]:
+    """GitHub workflows that run the oracle runner and can be started by hand (workflow_dispatch)."""
+    out = []
+    folder = root / ".github" / "workflows"
+    for wf in sorted(folder.glob("*.y*ml")) if folder.is_dir() else []:
+        text = wf.read_text(encoding="utf-8", errors="replace")
+        if "oracle-capture" not in text or "workflow_dispatch" not in text:
+            continue
+        inputs = dispatch_inputs(text)
+        name = WF_NAME.search(text)
+        ref = WF_REF.search(text)
+        artifact = WF_ARTIFACT.search(text)
+        json_file = WF_JSON.search(text)
+        out.append({"file": wf.name, "name": name.group(1) if name else wf.stem,
+                    "ref": ref.group(1) if ref else None,
+                    "inputs": [i for i in inputs if not SECRET_INPUT.search(i)],
+                    "secret_inputs_never_use": [i for i in inputs if SECRET_INPUT.search(i)],
+                    "artifact_prefix": artifact.group(1) if artifact else None,
+                    "json_name": json_file.group(1) if json_file else None})
+    return out
+
+
 def run_help(root: Path, runner: str, tags: str) -> tuple[str | None, str | None]:
     go = shutil.which("go")
     if not go:
@@ -130,6 +186,7 @@ def detect(args) -> tuple[dict, int, list[str]]:
     summary["make_contract"] = bool(block) and all(v in block for v in CONTRACT_VARS)
     summary["make_contract_missing"] = [v for v in CONTRACT_VARS if not block or v not in block]
 
+    summary["ci_workflows"] = ci_workflows(root)
     summary["state_dir_ignored"] = gitignored(root, args.state_dir)
     return summary, (1 if problems else 0), problems
 

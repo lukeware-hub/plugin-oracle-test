@@ -41,7 +41,24 @@
       "properties": {
         "make_target": { "type": "string", "default": "oracle-diff" },
         "command": { "type": "string", "description": "Só sem o contrato do Makefile. Marcadores: {filter}, {json_file}, {args}." },
-        "env_required": { "type": "array", "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" } }
+        "env_required": { "type": "array", "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" } },
+        "local_allowed": { "type": "boolean", "default": false, "description": "Esta máquina pode chamar os sistemas reais?" },
+        "ci": {
+          "type": "object",
+          "required": ["workflow", "ref", "artifact_prefix", "json_name", "inputs"],
+          "additionalProperties": false,
+          "properties": {
+            "workflow": { "type": "string" },
+            "ref": { "type": "string" },
+            "artifact_prefix": { "type": "string" },
+            "json_name": { "type": "string" },
+            "inputs": {
+              "type": "object",
+              "description": "Nome lógico (filter, three_way, fail_on_diff, dados de teste) -> nome do input do workflow. Nunca credenciais.",
+              "additionalProperties": { "type": "string", "not": { "pattern": "(?i)secret|token|password|client_id|api_key" } }
+            }
+          }
+        }
       }
     },
     "guide": { "type": "string" },

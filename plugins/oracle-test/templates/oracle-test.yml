@@ -23,6 +23,16 @@ live:
   command: ""                      # só se o Makefile ainda não aceitar ORACLE_JSON_FILE/ORACLE_ARGS;
                                    # use {filter}, {json_file} e {args}
   env_required: [LEGACY_CLIENT_ID, LEGACY_CLIENT_SECRET, NEW_CLIENT_ID, NEW_CLIENT_SECRET]
+  local_allowed: false             # true só se esta máquina pode chamar os sistemas reais
+  ci:                              # opcional: rodada pelo GitHub Actions (workflow_dispatch)
+    workflow: oracle-diff-test.yml
+    ref: main
+    artifact_prefix: oracle-diff-report-   # + id da execução
+    json_name: oracle-diff-result.json
+    inputs:                        # nome lógico -> nome do input do workflow (nunca credenciais)
+      filter: scenario_filter
+      three_way: three_way_diff
+      fail_on_diff: fail_on_diff
 
 guide: docs/oracle/ORACLE.md       # regras do domínio deste projeto (rotas, precisão, casos conhecidos)
 docs: []                           # outros arquivos com decisões e pendências
