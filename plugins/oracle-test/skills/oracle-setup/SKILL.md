@@ -40,6 +40,8 @@ Start from `${CLAUDE_PLUGIN_ROOT}/templates/oracle-test.yml` and fill it only wi
 | `harness.*` | the detect output |
 | `legacy.version`, `legacy.commit`, `legacy.snapshot` | the project's own records (migration docs, README); if they do not say, ask. Never guess a version |
 | `live.make_target` | the detect output; `live.command` stays empty when `make_contract` is true |
+| `live.local_allowed` | ask: may this machine call the real systems? Default false when the guide or the project rules forbid it |
+| `live.ci` | from `ci_workflows`: pick the one whose result is `oracle-diff-result.json`-like (the parity run, not latency); copy `file`, `ref`, `artifact_prefix`, `json_name`, and map `inputs` to `filter`, `three_way`, `fail_on_diff` and test-data names. Never map a name from `secret_inputs_never_use` |
 | `live.env_required` | the environment variable **names** the runner or the Makefile reads (`-h` text, Makefile comments). Never values |
 | `report.labels` | one short plain-Portuguese name per category in `categories` (e.g. `precision: "cálculo de valores"`); confirm with the user |
 | `guide`, `docs` | existing files that hold the project's domain rules and decisions; ask if none is obvious |

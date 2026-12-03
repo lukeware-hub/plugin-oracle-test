@@ -24,6 +24,11 @@ MAKE = re.compile(r"\b(?:g?make)\b")
 HELP_OR_DRY = re.compile(r"(?<![\w-])(?:-h|--help|-help|-n|--dry-run|--just-print)(?![\w-])")
 REMINDER_OFF = re.compile(r"^report_reminder:\s*(?:false|no|off)\s*(?:#.*)?$", re.M | re.I)
 MAKE_TARGET = re.compile(r"^\s+make_target:\s*[\"']?([\w.-]+)", re.M)
+CI_WORKFLOW = re.compile(r"^\s+workflow:\s*[\"']?([\w. -]+?)[\"']?\s*(?:#.*)?$", re.M)
+GH_RUN = re.compile(r"\bgh\s+workflow\s+run\b")
+CI = ("A rodada do teste de comparação foi disparada no GitHub. Acompanhe a execução até terminar, baixe o "
+      "resultado (artefato) e acione a skill report-whatsapp do plugin oracle-test para entregar o resumo "
+      "simples e o report para o grupo.")
 
 NOW = ("A rodada viva do teste de comparação acabou de rodar. Acione a skill report-whatsapp do plugin oracle-test "
        "e entregue o resumo simples no chat e o report pronto para colar no grupo, mesmo que a rodada tenha "
@@ -43,6 +48,18 @@ def is_live(command: str, target: str) -> bool:
     return False
 
 
+def is_ci_dispatch(command: str, workflow: str | None) -> bool:
+    for segment in SPLIT.split(command):
+        if GH_RUN.search(segment) and not HELP_OR_DRY.search(segment):
+            # With live.ci.workflow set, only that workflow counts (a latency workflow is not a parity run).
+            if workflow:
+                if workflow in segment:
+                    return True
+            elif "oracle" in segment.lower():
+                return True
+    return False
+
+
 def message(event: dict) -> str | None:
     tool_input = event.get("tool_input") or {}
     command = tool_input.get("command") or ""
@@ -54,6 +71,9 @@ def message(event: dict) -> str | None:
     text = config.read_text(encoding="utf-8", errors="replace")
     if REMINDER_OFF.search(text):
         return None
+    w = CI_WORKFLOW.search(text)
+    if is_ci_dispatch(command, w.group(1) if w else None):
+        return CI
     m = MAKE_TARGET.search(text)
     if not is_live(command, m.group(1) if m else "oracle-diff"):
         return None

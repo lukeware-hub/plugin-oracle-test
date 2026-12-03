@@ -85,6 +85,22 @@ class DetectTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertTrue(any("runner não encontrado" in p for p in s["problems"]))
 
+    def test_ci_workflow_detected(self):
+        root = fake_project("Makefile.contract")
+        (root / ".github" / "workflows").mkdir(parents=True)
+        shutil.copy(FIXTURES / "workflow_parity.yml", root / ".github" / "workflows" / "parity.yml")
+        (root / ".github" / "workflows" / "other.yml").write_text("name: build\non: push\n", encoding="utf-8")
+        _, s = detect(root, "help_attest_isolated.txt")
+        self.assertEqual(s["ci_workflows"], [{
+            "file": "parity.yml", "name": "Oracle Parity", "ref": "main",
+            "inputs": ["scenario_filter", "three_way_diff", "product_id"],
+            "secret_inputs_never_use": ["legacy_client_secret"],
+            "artifact_prefix": "oracle-diff-report-", "json_name": "oracle-diff-result.json"}])
+
+    def test_no_workflows(self):
+        _, s = detect(fake_project("Makefile.contract"), "help_attest_isolated.txt")
+        self.assertEqual(s["ci_workflows"], [])
+
     def test_source_scan_is_opt_in_and_marked(self):
         root = fake_project("Makefile.contract")
         original = dh.run_help

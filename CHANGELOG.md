@@ -2,6 +2,19 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões: [SemVer](https://semver.org/lang/pt-BR/).
 
+## [2.1.0] - 2026-12-03
+
+### Adicionado
+- Entrevista obrigatória antes de qualquer rodada viva: onde rodar, quais testes, repetir no sistema antigo,
+  versão do sistema antigo, dados de teste e parar com erro, e no fim um "Disparar agora?". Nada roda sem o
+  "Disparar", mesmo que o pedido tenha sido "roda".
+- Rodada pelo GitHub Actions (`live.ci`): dispara o workflow sem nunca preencher campo de credencial,
+  acompanha a execução, baixa o resultado e gera o report com o link da execução.
+- `live.local_allowed`: a opção "Esta máquina" só aparece quando o projeto permite.
+- A detecção lista os workflows do projeto que rodam o runner (campos, artefato e arquivo de resultado) e
+  separa os campos de credencial, que nunca são usados.
+- O lembrete automático também reage ao disparo do workflow (`gh workflow run`).
+
 ## [2.0.0] - 2026-12-03
 
 Primeira versão pública. Ela substitui a 1.0.0, que era distribuída como pasta e só servia a um projeto.

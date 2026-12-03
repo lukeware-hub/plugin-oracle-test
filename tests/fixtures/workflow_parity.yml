@@ -1,0 +1,33 @@
+name: Oracle Parity
+
+on:
+  schedule:
+    - cron: "0 5 * * *"
+  workflow_dispatch:
+    inputs:
+      scenario_filter:
+        description: "Filtro"
+        required: false
+        default: ""
+      three_way_diff:
+        description: "Three-way"
+        type: boolean
+        default: false
+      product_id:
+        description: "Massa"
+        default: ""
+      legacy_client_secret:
+        description: "Segredo digitado"
+        default: ""
+  pull_request:
+
+jobs:
+  live:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - run: ./oracle-capture --json-file "${REPORT_DIR}/oracle-diff-result.json"
+        # go build ./cmd/oracle-capture
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oracle-diff-report-${{ github.run_id }}

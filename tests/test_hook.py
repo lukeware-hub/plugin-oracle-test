@@ -75,6 +75,22 @@ class MessageTest(unittest.TestCase):
         self.assertEqual(hook.message(event("make parity-live", root)), hook.NOW)
 
 
+class CiDispatchTest(unittest.TestCase):
+    def test_dispatch_of_configured_workflow(self):
+        root = project("version: 1\nlive:\n  ci:\n    workflow: parity.yml  # GitHub\n")
+        cmd = "gh workflow run parity.yml --ref main -f scenario_filter=precision"
+        self.assertEqual(hook.message(event(cmd, root)), hook.CI)
+
+    def test_dispatch_with_oracle_in_name(self):
+        root = project()
+        self.assertEqual(hook.message(event('gh workflow run "Oracle Parity" --ref main', root)), hook.CI)
+
+    def test_other_dispatch_and_listing_are_silent(self):
+        root = project("version: 1\nlive:\n  ci:\n    workflow: parity.yml\n")
+        for cmd in ("gh workflow run build.yml", "gh workflow run oracle-latency.yml", "gh run list --workflow parity.yml", "gh workflow run parity.yml -h"):
+            self.assertIsNone(hook.message(event(cmd, root)), cmd)
+
+
 class ProcessTest(unittest.TestCase):
     def call(self, stdin: bytes) -> subprocess.CompletedProcess:
         return subprocess.run([sys.executable, "-I", str(SCRIPTS / "hook_after_oracle.py")], input=stdin,
