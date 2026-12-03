@@ -1,0 +1,334 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Rodada do teste de comparação pelo GitHub, passo a passo",
+    "viewBox": [
+      1180,
+      1300
+    ],
+    "column_fit": "spread",
+    "quality_profile": "standard",
+    "views": [
+      {
+        "id": "entrevista",
+        "label": "Entrevista",
+        "focus": [
+          "person",
+          "claude"
+        ],
+        "note": "Nada roda sem as perguntas e o Disparar."
+      },
+      {
+        "id": "comparacao",
+        "label": "Comparação",
+        "focus": [
+          "workflow",
+          "runner",
+          "legacy",
+          "newsys"
+        ],
+        "note": "O mesmo pedido vai aos dois sistemas; com repetição, o antigo responde duas vezes."
+      },
+      {
+        "id": "report",
+        "label": "Report",
+        "focus": [
+          "claude",
+          "github",
+          "person"
+        ],
+        "note": "O resultado volta como artefato e vira resumo e texto do grupo."
+      }
+    ]
+  },
+  "participants": [
+    {
+      "id": "person",
+      "type": "external",
+      "label": "Pessoa",
+      "sublabel": "quem pede"
+    },
+    {
+      "id": "claude",
+      "type": "frontend",
+      "label": "Claude Code",
+      "sublabel": "plugin oracle-runner"
+    },
+    {
+      "id": "github",
+      "type": "cloud",
+      "label": "GitHub (gh)",
+      "sublabel": "API + artefatos"
+    },
+    {
+      "id": "workflow",
+      "type": "backend",
+      "label": "Workflow da rodada",
+      "sublabel": "segredos do repo"
+    },
+    {
+      "id": "runner",
+      "type": "backend",
+      "label": "Runner em Go",
+      "sublabel": "cmd/oracle-capture"
+    },
+    {
+      "id": "legacy",
+      "type": "external",
+      "label": "Sistema antigo",
+      "sublabel": "o oráculo"
+    },
+    {
+      "id": "newsys",
+      "type": "external",
+      "label": "Sistema novo",
+      "sublabel": "o que substitui"
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 420,
+      "label": "Entrevista"
+    },
+    {
+      "from": 436,
+      "to": 600,
+      "label": "Disparo"
+    },
+    {
+      "from": 616,
+      "to": 900,
+      "label": "Comparação"
+    },
+    {
+      "from": 916,
+      "to": 1220,
+      "label": "Resultado e report"
+    }
+  ],
+  "messages": [
+    {
+      "from": "person",
+      "to": "claude",
+      "y": 180,
+      "label": "roda o oracle",
+      "variant": "emphasis",
+      "note": "Início do fluxo"
+    },
+    {
+      "from": "claude",
+      "to": "github",
+      "y": 222,
+      "label": "gh secret list (só nomes)",
+      "variant": "security"
+    },
+    {
+      "from": "github",
+      "to": "claude",
+      "y": 264,
+      "label": "credenciais existem",
+      "variant": "return"
+    },
+    {
+      "from": "claude",
+      "to": "person",
+      "y": 306,
+      "label": "onde, origem, endpoints, WhatsApp?",
+      "variant": "default"
+    },
+    {
+      "from": "person",
+      "to": "claude",
+      "y": 348,
+      "label": "respostas",
+      "variant": "return"
+    },
+    {
+      "from": "claude",
+      "to": "person",
+      "y": 390,
+      "label": "resumo + Disparar agora?",
+      "variant": "emphasis"
+    },
+    {
+      "from": "person",
+      "to": "claude",
+      "y": 466,
+      "label": "Disparar",
+      "variant": "emphasis"
+    },
+    {
+      "from": "claude",
+      "to": "github",
+      "y": 508,
+      "label": "gh workflow run -f filtro, repetição",
+      "variant": "emphasis"
+    },
+    {
+      "from": "github",
+      "to": "workflow",
+      "y": 550,
+      "label": "inicia na main",
+      "variant": "default"
+    },
+    {
+      "from": "workflow",
+      "to": "runner",
+      "y": 646,
+      "label": "go run -tags oracle",
+      "variant": "emphasis"
+    },
+    {
+      "from": "runner",
+      "to": "legacy",
+      "y": 688,
+      "label": "pedido do cenário",
+      "variant": "default"
+    },
+    {
+      "from": "legacy",
+      "to": "runner",
+      "y": 730,
+      "label": "resposta",
+      "variant": "return"
+    },
+    {
+      "from": "runner",
+      "to": "legacy",
+      "y": 772,
+      "label": "de novo (repetição)",
+      "variant": "dashed"
+    },
+    {
+      "from": "runner",
+      "to": "newsys",
+      "y": 814,
+      "label": "o mesmo pedido",
+      "variant": "default"
+    },
+    {
+      "from": "newsys",
+      "to": "runner",
+      "y": 856,
+      "label": "resposta",
+      "variant": "return"
+    },
+    {
+      "from": "runner",
+      "to": "workflow",
+      "y": 946,
+      "label": "JSON + resumo",
+      "variant": "return"
+    },
+    {
+      "from": "workflow",
+      "to": "github",
+      "y": 988,
+      "label": "artefato da rodada",
+      "variant": "default"
+    },
+    {
+      "from": "claude",
+      "to": "github",
+      "y": 1030,
+      "label": "gh run watch + download",
+      "variant": "default"
+    },
+    {
+      "from": "github",
+      "to": "claude",
+      "y": 1072,
+      "label": "oracle-diff-result.json",
+      "variant": "return"
+    },
+    {
+      "from": "claude",
+      "to": "person",
+      "y": 1114,
+      "label": "resumo em 4 frases + texto",
+      "variant": "emphasis"
+    },
+    {
+      "from": "person",
+      "to": "claude",
+      "y": 1156,
+      "label": "Sim: copiar para o grupo",
+      "variant": "dashed",
+      "note": "Fim do fluxo"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "claude",
+      "from": 174,
+      "to": 400,
+      "type": "frontend"
+    },
+    {
+      "participant": "github",
+      "from": 502,
+      "to": 560,
+      "type": "cloud"
+    },
+    {
+      "participant": "workflow",
+      "from": 544,
+      "to": 996,
+      "type": "backend"
+    },
+    {
+      "participant": "runner",
+      "from": 640,
+      "to": 954,
+      "type": "backend"
+    },
+    {
+      "participant": "legacy",
+      "from": 682,
+      "to": 780,
+      "type": "external"
+    },
+    {
+      "participant": "newsys",
+      "from": 808,
+      "to": 864,
+      "type": "external"
+    },
+    {
+      "participant": "claude",
+      "from": 1024,
+      "to": 1164,
+      "type": "frontend"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "violet",
+      "title": "Entrevista",
+      "items": [
+        "perguntas com a opção recomendada primeiro",
+        "nada roda sem o Disparar"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Comparação",
+      "items": [
+        "mesmo pedido aos dois sistemas",
+        "repetição separa ruído do antigo",
+        "filtro por endpoints quando escolhidos"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Segurança",
+      "items": [
+        "credenciais só nos segredos do repositório",
+        "campo de credencial do workflow nunca é preenchido",
+        "WhatsApp só com o Sim"
+      ]
+    }
+  ]
+}

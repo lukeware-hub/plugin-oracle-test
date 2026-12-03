@@ -1,0 +1,342 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Preparar um projeto (/oracle-test:oracle-setup)",
+    "quality_profile": "standard",
+    "views": [
+      {
+        "id": "detectar",
+        "label": "Detectar e confirmar",
+        "focus": [
+          "clean",
+          "detect",
+          "gather",
+          "confirm"
+        ],
+        "note": "Nada é escrito antes de a pessoa confirmar os dados."
+      },
+      {
+        "id": "escrever",
+        "label": "Escrever no projeto",
+        "focus": [
+          "config",
+          "makefile",
+          "guide",
+          "version"
+        ],
+        "note": "Passos que podem rodar de novo e recusam formato desconhecido."
+      },
+      {
+        "id": "publicar",
+        "label": "Checar e abrir o PR",
+        "focus": [
+          "offline",
+          "askpr",
+          "pr"
+        ],
+        "note": "O PR só sai com o Sim; o merge é da pessoa."
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "person",
+      "label": "Pessoa"
+    },
+    {
+      "id": "claude",
+      "label": "Claude + oracle-setup"
+    },
+    {
+      "id": "scripts",
+      "label": "Scripts do plugin"
+    },
+    {
+      "id": "project",
+      "label": "Projeto (branch nova)"
+    },
+    {
+      "id": "stops",
+      "label": "Para ou desfaz",
+      "variant": "exception"
+    }
+  ],
+  "phases": [
+    {
+      "id": "detect_phase",
+      "label": "Detectar",
+      "fromCol": 0,
+      "toCol": 2
+    },
+    {
+      "id": "write_phase",
+      "label": "Escrever",
+      "fromCol": 3,
+      "toCol": 4,
+      "variant": "emphasis"
+    },
+    {
+      "id": "publish_phase",
+      "label": "Publicar",
+      "fromCol": 5,
+      "toCol": 5,
+      "variant": "dashed"
+    }
+  ],
+  "mainPath": [
+    "inicio",
+    "clean",
+    "detect",
+    "gather",
+    "confirm",
+    "config",
+    "makefile",
+    "guide",
+    "version",
+    "offline",
+    "askpr",
+    "pr",
+    "fim"
+  ],
+  "nodes": [
+    {
+      "id": "inicio",
+      "lane": "person",
+      "col": 0,
+      "label": "Início",
+      "type": "external",
+      "width": 56,
+      "height": 56
+    },
+    {
+      "id": "clean",
+      "lane": "project",
+      "col": 0,
+      "type": "backend",
+      "label": "git limpo",
+      "sublabel": "branch nova da main"
+    },
+    {
+      "id": "detect",
+      "lane": "scripts",
+      "col": 1,
+      "type": "backend",
+      "label": "detect_harness",
+      "sublabel": "go run -h, endpoints"
+    },
+    {
+      "id": "gather",
+      "lane": "claude",
+      "col": 2,
+      "type": "frontend",
+      "label": "Junta os dados",
+      "sublabel": "versão e variáveis"
+    },
+    {
+      "id": "confirm",
+      "lane": "person",
+      "col": 2,
+      "type": "security",
+      "label": "Dados certos?",
+      "sublabel": "pergunta",
+      "tag": "Sim / Corrigir"
+    },
+    {
+      "id": "config",
+      "lane": "scripts",
+      "col": 3,
+      "type": "backend",
+      "label": "config",
+      "sublabel": "oracle-test.yml"
+    },
+    {
+      "id": "makefile",
+      "lane": "scripts",
+      "col": 4,
+      "type": "backend",
+      "label": "Makefile",
+      "sublabel": "contrato + filtro"
+    },
+    {
+      "id": "guide",
+      "lane": "claude",
+      "col": 4,
+      "type": "frontend",
+      "label": "docs/oracle",
+      "sublabel": "guia + histórico"
+    },
+    {
+      "id": "version",
+      "lane": "person",
+      "col": 4,
+      "type": "security",
+      "label": "Trocar versão?",
+      "sublabel": "referências antigas"
+    },
+    {
+      "id": "offline",
+      "lane": "project",
+      "col": 5,
+      "type": "backend",
+      "label": "Offline",
+      "sublabel": "make oracle-test"
+    },
+    {
+      "id": "askpr",
+      "lane": "person",
+      "col": 5,
+      "type": "security",
+      "label": "Abrir o PR?",
+      "sublabel": "pergunta",
+      "tag": "Sim / Não"
+    },
+    {
+      "id": "pr",
+      "lane": "claude",
+      "col": 5,
+      "type": "cloud",
+      "label": "Abre o PR",
+      "sublabel": "commit + push"
+    },
+    {
+      "id": "stop_dirty",
+      "lane": "stops",
+      "col": 0,
+      "type": "security",
+      "label": "Para",
+      "sublabel": "mudanças pendentes"
+    },
+    {
+      "id": "stop_contract",
+      "lane": "stops",
+      "col": 1,
+      "type": "security",
+      "label": "Para",
+      "sublabel": "harness incompleto"
+    },
+    {
+      "id": "undo",
+      "lane": "stops",
+      "col": 4,
+      "type": "messagebus",
+      "label": "Desfaz o passo",
+      "sublabel": "teste ou gofmt falhou"
+    },
+    {
+      "id": "fim",
+      "lane": "scripts",
+      "col": 5,
+      "label": "Fim",
+      "type": "external",
+      "width": 56,
+      "height": 56
+    }
+  ],
+  "edges": [
+    {
+      "from": "inicio",
+      "to": "clean"
+    },
+    {
+      "from": "clean",
+      "to": "detect"
+    },
+    {
+      "from": "detect",
+      "to": "gather",
+      "label": "contrato ok",
+      "variant": "emphasis"
+    },
+    {
+      "from": "gather",
+      "to": "confirm"
+    },
+    {
+      "from": "confirm",
+      "to": "config",
+      "label": "Sim",
+      "variant": "emphasis"
+    },
+    {
+      "from": "config",
+      "to": "makefile"
+    },
+    {
+      "from": "makefile",
+      "to": "guide"
+    },
+    {
+      "from": "guide",
+      "to": "version"
+    },
+    {
+      "from": "version",
+      "to": "offline"
+    },
+    {
+      "from": "offline",
+      "to": "askpr"
+    },
+    {
+      "from": "askpr",
+      "to": "pr",
+      "label": "Sim",
+      "variant": "emphasis"
+    },
+    {
+      "from": "clean",
+      "to": "stop_dirty",
+      "label": "sujo",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "from": "detect",
+      "to": "stop_contract",
+      "label": "falta flag",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "from": "makefile",
+      "to": "undo",
+      "label": "falhou",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "from": "pr",
+      "to": "fim"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "violet",
+      "title": "Três perguntas",
+      "items": [
+        "Os dados estão certos?",
+        "Trocar a versão antiga?",
+        "Abrir o PR com estas mudanças?"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Passos seguros",
+      "items": [
+        "podem rodar de novo sem mudar o que já está feito",
+        "mantêm LF ou CRLF de cada arquivo",
+        "formato desconhecido: recusa sem mexer"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Nunca",
+      "items": [
+        "chuta a versão do sistema antigo",
+        "escreve valor de credencial",
+        "faz merge do PR"
+      ]
+    }
+  ]
+}
