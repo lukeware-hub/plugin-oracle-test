@@ -16,7 +16,7 @@ projeto.
 
 | Skill | Para que serve |
 |---|---|
-| `/oracle-test:oracle-setup` | Confere o harness do projeto e escreve o `oracle-test.yml` |
+| `/oracle-test:oracle-setup` | Prepara o projeto inteiro: `oracle-test.yml`, guia, histórico, contrato do Makefile, filtro por endpoint, versão do sistema antigo e, com o seu OK, o PR |
 | `/oracle-test:oracle-runner` | Monta cenários, roda a checagem offline e a rodada viva, e classifica as diferenças |
 | `/oracle-test:report-whatsapp` | Gera um resumo curto no chat e um report simples para colar no grupo |
 
@@ -29,7 +29,7 @@ claude plugin marketplace add lukeware-hub/plugin-oracle-test
 claude plugin install oracle-test@luke-oracle
 ```
 
-Depois, dentro do projeto, peça: "configura o oracle neste projeto".
+Depois, dentro do projeto, peça: "prepara o projeto para o oracle".
 
 Precisa de: Claude Code, Go, Python 3.10 ou mais novo e Git. No Windows, o Git Bash, que já vem com o
 Git for Windows.

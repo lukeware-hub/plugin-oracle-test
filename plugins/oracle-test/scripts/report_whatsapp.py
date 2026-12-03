@@ -28,7 +28,7 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I drops the script folder from sys.path
-from _common import InputError, load_jsonl, load_runner_json, resolve_tz, setup_utf8  # noqa: E402
+from _common import InputError, join_offset, load_jsonl, load_runner_json, resolve_tz, setup_utf8  # noqa: E402
 from detect_harness import FIELD, norm_path, scenario_blocks, side_path  # noqa: E402
 
 MAX_LINES = 20
@@ -276,20 +276,6 @@ def import_history(target: Path, source: str | None) -> None:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8",
                           newline="\n")
-
-
-def join_offset(argv: list[str]) -> list[str]:
-    """`--utc-offset -03:00` looks like an option to argparse before Python 3.14: glue it as `--utc-offset=-03:00`."""
-    out: list[str] = []
-    i = 0
-    while i < len(argv):
-        if argv[i] == "--utc-offset" and i + 1 < len(argv):
-            out.append(f"--utc-offset={argv[i + 1]}")
-            i += 2
-            continue
-        out.append(argv[i])
-        i += 1
-    return out
 
 
 def main(argv: list[str] | None = None) -> int:

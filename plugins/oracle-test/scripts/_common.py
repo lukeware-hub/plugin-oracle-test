@@ -102,3 +102,17 @@ def find_config(start: str | Path, name: str = "oracle-test.yml") -> Path | None
         if (folder / ".git").exists():
             return None
     return None
+
+
+def join_offset(argv: list[str]) -> list[str]:
+    """`--utc-offset -03:00` looks like an option to argparse before Python 3.14: glue it as `--utc-offset=-03:00`."""
+    out: list[str] = []
+    i = 0
+    while i < len(argv):
+        if argv[i] == "--utc-offset" and i + 1 < len(argv):
+            out.append(f"--utc-offset={argv[i + 1]}")
+            i += 2
+            continue
+        out.append(argv[i])
+        i += 1
+    return out

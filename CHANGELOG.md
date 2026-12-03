@@ -2,6 +2,21 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões: [SemVer](https://semver.org/lang/pt-BR/).
 
+## [2.3.0] - 2026-12-03
+
+### Adicionado
+- `oracle-setup` prepara o projeto inteiro, numa branch nova: `oracle-test.yml`, guia do projeto a partir do
+  modelo, histórico das rodadas, contrato do Makefile (`ORACLE_JSON_FILE` e `ORACLE_ARGS`), filtro do runner
+  por lista de endpoints com o teste dele, troca da versão do sistema antigo (com OK) e, depois de
+  "Abrir o PR com estas mudanças?", commit, push e PR com checklist. Nunca faz merge.
+- `prepare_project.py` com os passos `config`, `makefile`, `filter` e `history`. Cada passo pode rodar de novo
+  sem mudar o que já está feito, mantém a quebra de linha de cada arquivo (LF ou CRLF) e recusa um formato
+  que não conhece, sem mexer no arquivo.
+- Modelos do filtro por endpoint em `templates/runner/`.
+
+### Mudou
+- `join_offset` passou para `_common.py`, usado pelo report e pela preparação.
+
 ## [2.2.0] - 2026-12-03
 
 ### Adicionado

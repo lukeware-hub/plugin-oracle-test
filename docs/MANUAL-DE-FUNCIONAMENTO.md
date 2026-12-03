@@ -6,7 +6,8 @@
  Pedido em português
         │
         ▼
- oracle-setup ──► oracle-test.yml (no projeto)        detect_harness.py
+ oracle-setup ──► oracle-test.yml, guia, histórico,   detect_harness.py + prepare_project.py
+                  Makefile, filtro, PR (com OK)
         │                                               (flags, categorias, contrato do make)
         ▼
  oracle-runner ──► harness do projeto (cmd/oracle-capture)
@@ -27,11 +28,12 @@ projeto e passa por revisão como qualquer código.
 
 | Peça | Papel |
 |---|---|
-| `skills/oracle-setup` | Confere o contrato mínimo do harness e escreve `oracle-test.yml` |
+| `skills/oracle-setup` | Prepara o projeto em ordem: branch, detecção, dados, `oracle-test.yml`, Makefile, filtro, guia, histórico, versão e PR (só com o "Sim") |
 | `skills/oracle-runner` | Processo geral: cenários, checagem offline, guardas de segurança, credenciais, rodada viva, classes de diferença |
 | `skills/report-whatsapp` | Notas em linguagem simples, report e resumo no chat |
 | `scripts/run-py.sh` | Acha um Python 3.10+ (`python3`, `python` ou `py -3`) e roda o script em modo isolado |
 | `scripts/_common.py` | Saída em UTF-8, fuso com plano B, leitura validada do JSON, busca da config |
+| `scripts/prepare_project.py` | Passos que podem rodar de novo: `config`, `makefile`, `filter` (modelos em `templates/runner/`) e `history`; mantém a quebra de linha de cada arquivo e recusa formato desconhecido |
 | `scripts/detect_harness.py` | Flags pelo `go run -h` real, categorias, contrato do Makefile, `.gitignore` |
 | `scripts/report_whatsapp.py` | Calcula os números, grava o histórico e monta o texto; recusa termos técnicos |
 | `scripts/copy_clipboard.py` | Copia no Windows (PowerShell), no macOS (`pbcopy`) e no Linux (`wl-copy`, `xclip`, `xsel`) |
