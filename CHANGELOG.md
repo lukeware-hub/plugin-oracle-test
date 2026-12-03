@@ -2,6 +2,18 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões: [SemVer](https://semver.org/lang/pt-BR/).
 
+## [2.2.0] - 2026-12-03
+
+### Adicionado
+- Novas perguntas antes da rodada: de onde vêm os testes (cenários do projeto, roteiro, lista de endpoints ou
+  massa de dados), onde eles estão, quais endpoints testar e se o resultado vai por WhatsApp. A entrevista
+  explica que a rodada compara dois sistemas, o antigo e o novo, nos endpoints escolhidos.
+- A detecção lista os endpoints dos cenários (`endpoints`: método, caminho antigo e novo, número de testes e
+  termo de filtro) e diz se o `--filter` do runner aceita endpoints (`filter_supports_endpoints`).
+- Report: `--endpoint "MÉTODO /caminho"` com `--scenarios` guarda só os testes desses endpoints e refaz as
+  contas, para runners que não filtram por endpoint. A rodada fica marcada como parcial.
+- Sem WhatsApp, o report ainda roda (números e histórico), mas não copia nem mostra o texto do grupo.
+
 ## [2.1.0] - 2026-12-03
 
 ### Adicionado

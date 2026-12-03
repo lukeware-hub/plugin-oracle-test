@@ -174,6 +174,41 @@ class ReportTest(unittest.TestCase):
         self.assertNotIn("O que ainda está diferente", out.getvalue())
 
 
+class EndpointFallbackTest(unittest.TestCase):
+    SCEN = str(FIXTURES / "scenarios_endpoints.yml")
+
+    def test_keeps_only_those_endpoints_and_recounts(self):
+        code, out, err, hist = run("--endpoint", "POST /api/products/{id}/quote", "--scenarios", self.SCEN)
+        self.assertEqual(code, 0, err)
+        self.assertIn("_Rodada parcial: só POST /api/products/{id}/quote (4 testes)_", out)
+        self.assertIn("✅ 3 de 4 testes com resposta igual (75%)", out)
+        self.assertIn("⚠️ 1 com resposta diferente", out)
+        self.assertNotIn("não rodou", out)
+        row = json.loads(hist.read_text(encoding="utf-8").splitlines()[-1])
+        self.assertEqual((row["scope"], row["executed"], row["match"]), ("partial", 4, 3))
+
+    def test_new_path_and_list(self):
+        code, out, err, _ = run("--endpoint", "post /v1/api/products/{id}/quote", "--endpoint", "GET /api/orders/{id}",
+                                "--scenarios", self.SCEN, "--filter-label", "simulação e consulta")
+        self.assertEqual(code, 0, err)
+        self.assertIn("só simulação e consulta (3 testes)", out)
+        self.assertIn("❌ 1 não rodou", out)
+
+    def test_symmetric_error_recounted(self):
+        code, out, err, _ = run("--endpoint", "POST /api/quotes", "--scenarios", self.SCEN)
+        self.assertEqual(code, 0, err)
+        self.assertIn("✅ 3 de 4 testes com resposta igual", out)
+        self.assertIn("• 1 com o mesmo erro nos dois", out)
+
+    def test_needs_scenarios_and_a_match(self):
+        code, _, err, _ = run("--endpoint", "POST /api/quotes")
+        self.assertEqual(code, 2)
+        self.assertIn("--scenarios", err)
+        code, _, err, _ = run("--endpoint", "DELETE /api/quotes", "--scenarios", self.SCEN)
+        self.assertEqual(code, 2)
+        self.assertIn("nenhum teste", err)
+
+
 class TimezoneTest(unittest.TestCase):
     def test_offset_fallback_without_tzdata(self):
         with mock.patch("zoneinfo.ZoneInfo", side_effect=_zone_missing):

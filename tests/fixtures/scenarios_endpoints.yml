@@ -1,0 +1,51 @@
+version: "1"
+scenarios:
+  - id: "calc-0"
+    category: calc
+    method: POST
+    legacy:
+      path: "/api/products/{{product_id}}/quote"
+    new_service:
+      path: "/v1/api/products/{{product_id}}/quote"
+  - id: calc-1
+    method: POST
+    legacy:
+      path: /api/products/00f32775-40ab-490f-90c9-bd4cf771b05b/quote
+    new_service:
+      path: /v1/api/products/00f32775-40ab-490f-90c9-bd4cf771b05b/quote
+  - id: calc-2
+    method: post
+    legacy:
+      path: "/api/products/{{product_id}}/quote?full=true"
+  - id: calc-3
+    method: POST
+    legacy:
+      path: /api/quotes
+  - id: calc-4
+    method: POST
+    legacy:
+      path: /api/quotes
+  - id: calc-div-0
+    method: POST
+    legacy:
+      path: "/api/products/{{product_id}}/quote"
+  - id: calc-div-1
+    method: POST
+    legacy:
+      path: /api/quotes
+  - id: neg-0
+    method: POST
+    legacy:
+      headers:
+        Accept: application/json
+      path: /api/quotes
+  - id: neg-1
+    method: GET
+    legacy:
+      path: /api/quotes
+  - id: read-err-0
+    method: GET
+    legacy:
+      path: "/api/orders/{{order_id}}"
+    new_service:
+      path: "/v1/api/orders/{{order_id}}"

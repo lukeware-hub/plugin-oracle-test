@@ -10,7 +10,7 @@
       "name": "oracle-test",
       "source": "./plugins/oracle-test",
       "description": "Monta, roda e relata o teste oráculo (antigo x novo) em qualquer projeto com o harness oracle-capture, com report simples para o grupo.",
-      "version": "2.1.0"
+      "version": "2.2.0"
     }
   ]
 }

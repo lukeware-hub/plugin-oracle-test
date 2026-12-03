@@ -57,6 +57,28 @@ class ParseTest(unittest.TestCase):
         self.assertNotIn("ORACLE_JSON_FILE", block)
 
 
+class EndpointTest(unittest.TestCase):
+    def test_path_shape(self):
+        self.assertEqual(dh.norm_path("/v1/a/{{product_id}}/b?x=1"), "/v1/a/{id}/b")
+        self.assertEqual(dh.norm_path("/a/00f32775-40ab-490f-90c9-bd4cf771b05b/b"), "/a/{id}/b")
+        self.assertEqual(dh.norm_path("/a/123/nao-e-uuid"), "/a/{id}/nao-e-uuid")
+
+    def test_endpoints_grouped_biggest_first(self):
+        text = (FIXTURES / "scenarios_endpoints.yml").read_text(encoding="utf-8")
+        got = [(e["count"], e["filter_term"], e["new_path"]) for e in dh.endpoints(text)]
+        self.assertEqual(got, [
+            (4, "POST /api/products/{id}/quote", "/v1/api/products/{id}/quote"),
+            (4, "POST /api/quotes", None),
+            (1, "GET /api/orders/{id}", "/v1/api/orders/{id}"),
+            (1, "GET /api/quotes", None)])
+
+    def test_filter_support_read_from_help(self):
+        self.assertTrue(dh.FILTER_ENDPOINTS.search('-filter string  um endpoint "MÉTODO /caminho" com {id}'))
+        self.assertTrue(dh.FILTER_ENDPOINTS.search('-filter string  an endpoint "METHOD /path"'))
+        _, s = detect(fake_project("Makefile.contract"), "help_attest_isolated.txt")
+        self.assertFalse(s["filter_supports_endpoints"])
+
+
 class DetectTest(unittest.TestCase):
     def test_project_with_contract(self):
         code, s = detect(fake_project("Makefile.contract"), "help_attest_isolated.txt")

@@ -45,6 +45,46 @@ def categories(text: str) -> dict[str, int]:
     return dict(sorted(out.items(), key=lambda kv: (-kv[1], kv[0])))
 
 
+BLOCK_START = re.compile(r"^(\s*)-\s+id:\s*[\"']?([^\"'\n]+?)[\"']?\s*$", re.M)
+FIELD = r"^\s+{name}:\s*[\"']?([^\"'\n#]+?)[\"']?\s*(?:#.*)?$"
+FILTER_ENDPOINTS = re.compile(r"M[ÉE]TODO /caminho|METHOD /path", re.I)
+ID_SEGMENT = re.compile(r"^(\{\{.*\}\}|\d+|[0-9a-fA-F]{8}-[0-9a-fA-F-]{27})$")
+
+
+def norm_path(path: str) -> str:
+    """Endpoint shape of a scenario path: no query string, {id} for a {{variable}}, a number or a UUID."""
+    path = path.split("?", 1)[0]
+    return "/".join("{id}" if ID_SEGMENT.match(s) else s for s in path.split("/"))
+
+
+def scenario_blocks(text: str) -> list[tuple[str, str]]:
+    starts = list(BLOCK_START.finditer(text))
+    return [(m.group(2), text[m.start():starts[i + 1].start() if i + 1 < len(starts) else len(text)])
+            for i, m in enumerate(starts)]
+
+
+def side_path(block: str, side: str) -> str | None:
+    m = re.search(rf"^\s+{side}:\s*\n((?:\s+.*\n?)*?)\s+path:\s*[\"']?([^\"'\n]+?)[\"']?\s*$", block, re.M)
+    return m.group(2) if m else None
+
+
+def endpoints(text: str) -> list[dict]:
+    """Endpoints the scenarios call, grouped by method and legacy path shape, biggest first."""
+    groups: dict[tuple[str, str], dict] = {}
+    for sid, block in scenario_blocks(text):
+        method = re.search(FIELD.format(name="method"), block, re.M)
+        legacy = side_path(block, "legacy")
+        if not method or not legacy:
+            continue
+        new = side_path(block, "new_service")
+        key = (method.group(1).upper(), norm_path(legacy))
+        g = groups.setdefault(key, {"method": key[0], "legacy_path": key[1],
+                                    "new_path": norm_path(new) if new else None, "count": 0,
+                                    "filter_term": f"{key[0]} {key[1]}"})
+        g["count"] += 1
+    return sorted(groups.values(), key=lambda g: (-g["count"], g["legacy_path"], g["method"]))
+
+
 def make_block(text: str, target: str) -> str | None:
     """Recipe lines and target-specific variable lines of `target` in a Makefile."""
     head = re.compile(rf"^{re.escape(target)}\s*:(?!=)")
@@ -151,6 +191,7 @@ def detect(args) -> tuple[dict, int, list[str]]:
     help_text, why = (Path(args.help_file).read_text(encoding="utf-8"), None) if args.help_file else (None, None)
     if help_text is None and (root / args.runner).is_dir():
         help_text, why = run_help(root, args.runner, args.tags)
+    summary["filter_supports_endpoints"] = bool(help_text and FILTER_ENDPOINTS.search(help_text))
     if help_text is not None:
         summary["flags"], summary["flags_source"] = parse_help(help_text), "go run -h"
     elif args.source_scan:
@@ -176,6 +217,7 @@ def detect(args) -> tuple[dict, int, list[str]]:
         text = scen.read_text(encoding="utf-8", errors="replace")
         summary["categories"] = categories(text)
         summary["scenario_count"] = len(re.findall(r"^\s*-\s+id:", text, re.M))
+        summary["endpoints"] = endpoints(text)
     else:
         problems.append(f"arquivo de cenários não encontrado: {args.scenarios}")
 

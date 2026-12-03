@@ -45,13 +45,24 @@ sugerida para o Makefile. Até ela entrar, a config guarda o comando direto (`li
 
 Antes de qualquer rodada viva, o Claude faz perguntas com opções, e a recomendada vem primeiro, com o motivo:
 
+O objetivo de cada rodada é testar **dois sistemas**, o antigo e o novo, nos endpoints escolhidos, e
+comparar as respostas. As perguntas são:
+
 1. **Onde rodar:** no GitHub (workflow do projeto) ou nesta máquina. A segunda opção só aparece se o projeto
    permitir (`live.local_allowed`).
-2. **Quais testes:** todos ou um grupo, com o número de testes de cada um.
-3. **Repetir cada pedido duas vezes no sistema antigo:** separa o ruído do sistema antigo das diferenças
+2. **De onde vêm os testes:** os cenários prontos do projeto, um roteiro, uma lista de endpoints ou uma massa
+   de dados no ambiente de teste (pode marcar mais de um).
+3. **Quais endpoints testar:** todos ou alguns, cada um com o número de testes. Em "Outro" dá para digitar
+   mais endpoints (`MÉTODO /caminho`), um grupo de testes ou o id de um teste.
+4. **Enviar o resultado por WhatsApp:** se sim, o Claude monta o texto e copia; ele nunca envia a mensagem
+   sozinho, você cola no grupo. Se não, fica só o resumo no chat.
+5. Se você escolheu roteiro, lista ou massa: **onde eles estão** (arquivo do repositório ou link). O Claude
+   lê só a estrutura (rotas, campos, ids de teste), nunca copia segredo nem dado pessoal, mostra o que já tem
+   teste e o que não tem, e só cria um teste novo com o seu OK.
+6. **Repetir cada pedido duas vezes no sistema antigo:** separa o ruído do sistema antigo das diferenças
    reais, mas demora mais.
-4. **Versão do sistema antigo** no ambiente de teste: confirmada ou não. Se não estiver confirmada, o report avisa.
-5. Quando faz sentido: **dados de teste** (padrão ou outro id) e se a execução deve **parar com erro** quando
+7. **Versão do sistema antigo** no ambiente de teste: confirmada ou não. Se não estiver confirmada, o report avisa.
+8. Quando faz sentido: **dados de teste** (padrão ou outro id) e se a execução deve **parar com erro** quando
    houver diferença.
 
 No fim, ele mostra o resumo e o comando, sem segredo nenhum, e pergunta **"Disparar agora?"**. Nada roda sem
