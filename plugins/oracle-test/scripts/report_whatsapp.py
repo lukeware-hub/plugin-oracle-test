@@ -10,9 +10,12 @@ Usage:
       [--filter-label "<texto>"] [--label categoria=texto ...] [--notes notes.json]
       [--intro "<texto>"] [--next "<texto>"] [--link <url>] [--out <arquivo>]
       [--import-history <historico antigo>] [--no-save]
+      [--endpoint "MÉTODO /caminho" ... --scenarios tests/oracle/scenarios.yml]
 
 notes.json maps a scenario id to one plain sentence ("o que difere · situação"); without a note
 the item shows the scenario name and "em análise".
+--endpoint keeps only the scenarios of those endpoints ({id} in place of an id) and recounts the
+totals; it is for a runner whose --filter cannot select endpoints, and it makes the round partial.
 Exit codes: 0 ok, 2 bad input, 3 the text broke a plain-language rule.
 """
 from __future__ import annotations
@@ -26,6 +29,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I drops the script folder from sys.path
 from _common import InputError, load_jsonl, load_runner_json, resolve_tz, setup_utf8  # noqa: E402
+from detect_harness import FIELD, norm_path, scenario_blocks, side_path  # noqa: E402
 
 MAX_LINES = 20
 MAX_ITEMS = 5
@@ -64,6 +68,35 @@ def fmt_pct(value: float) -> str:
 
 def plural(n: int, one: str, many: str) -> str:
     return f"{n} {one if n == 1 else many}"
+
+
+def endpoint_of(scenarios_text: str) -> dict[str, set[str]]:
+    """Scenario id -> its endpoint terms ("MÉTODO /caminho"), legacy and new path shapes."""
+    out: dict[str, set[str]] = {}
+    for sid, block in scenario_blocks(scenarios_text):
+        method = re.search(FIELD.format(name="method"), block, re.M)
+        if not method:
+            continue
+        paths = [p for p in (side_path(block, "legacy"), side_path(block, "new_service")) if p]
+        out[sid] = {f"{method.group(1).upper()} {norm_path(p)}" for p in paths}
+    return out
+
+
+def filter_endpoints(rep: dict, scenarios_text: str, terms: list[str]) -> dict:
+    """Keeps the scenarios of the given endpoints and recounts the totals from them."""
+    wanted = {f"{m.upper()} {p.strip()}" for m, _, p in (t.strip().partition(" ") for t in terms) if p.strip()}
+    if not wanted:
+        raise InputError("--endpoint precisa ser \"MÉTODO /caminho\"")
+    ends = endpoint_of(scenarios_text)
+    kept = [s for s in rep["scenarios"] if ends.get(s["id"], set()) & wanted]
+    if not kept:
+        raise InputError("nenhum teste da rodada é desses endpoints: " + ", ".join(sorted(wanted)))
+    count = lambda outcome: sum(1 for s in kept if s["outcome"] == outcome)  # noqa: E731
+    totals = dict(rep["totals"], executed=len(kept), match=count("match"), divergence=count("divergence"),
+                  error=count("error"),
+                  match_symmetric_error=sum(1 for s in kept if s["outcome"] == "match" and s.get("symmetric_error")),
+                  non_deterministic=sum(1 for s in kept if s.get("determinism") == "non_deterministic"))
+    return dict(rep, totals=totals, scenarios=kept)
 
 
 def run_row(rep: dict, scope: str) -> dict:
@@ -277,6 +310,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out")
     ap.add_argument("--import-history")
     ap.add_argument("--no-save", action="store_true")
+    ap.add_argument("--endpoint", action="append")
+    ap.add_argument("--scenarios")
     args = ap.parse_args(join_offset(sys.argv[1:] if argv is None else argv))
     try:
         tz, tz_label, warn = resolve_tz(args.timezone, args.utc_offset)
@@ -285,6 +320,12 @@ def main(argv: list[str] | None = None) -> int:
         labels = parse_labels(args.label)
         notes = load_notes(args.notes)
         rep = load_runner_json(args.json)
+        if args.endpoint:
+            if not args.scenarios or not Path(args.scenarios).is_file():
+                raise InputError("--endpoint precisa de --scenarios com o arquivo de cenários do projeto")
+            rep = filter_endpoints(rep, Path(args.scenarios).read_text(encoding="utf-8"), args.endpoint)
+            args.scope = "partial"
+            args.filter_label = args.filter_label or ", ".join(args.endpoint)
         history_path = Path(args.history)
         import_history(history_path, args.import_history)
         history = load_jsonl(history_path)

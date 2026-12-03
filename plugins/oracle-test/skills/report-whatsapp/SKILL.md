@@ -41,16 +41,23 @@ sh "${CLAUDE_PLUGIN_ROOT}/scripts/run-py.sh" report_whatsapp.py \
   --scope <full|partial> --label "<categoria>=<texto>" ... \
   --notes "<notes.json>" --out "<report.state_dir>/ultimo-report.txt" \
   [--intro "<report.intro>"] [--link "<url do relatório completo>"] [--next "<próximo passo>"] \
-  [--import-history .claude/oracle-report/historico.jsonl]
+  [--endpoint "<MÉTODO /caminho>" ... --scenarios "<harness.scenarios>"] \n  [--import-history .claude/oracle-report/historico.jsonl]
 ```
 
 - `--scope partial` when the run used a filter, `full` otherwise. A partial run does not enter the comparison.
+- `--endpoint` (one per endpoint) with `--scenarios` only when the user picked some endpoints and the runner
+  could not filter by endpoint (oracle-runner 5.4): the script keeps those endpoints, recounts and marks
+  the round partial.
 - `--import-history` only the first time, when the old local history exists and `report.history` does not.
 - `--next` only when the project has a clearer next step than the default.
 - Exit 3 means a technical word slipped into a note. Rewrite that note and run again.
 - The script appends the run to `report.history`. Do not commit it yourself.
 
-## 4. Copy to the clipboard
+## 4. Copy to the clipboard (only when the user wants the WhatsApp text)
+
+The interview asked "Enviar o resultado por WhatsApp?". On "Não", skip this step and the report block of
+step 5; the script still runs, because it gives the numbers and records the run in the history. The
+plugin never sends a message: the user pastes the text in the group.
 
 ```bash
 sh "${CLAUDE_PLUGIN_ROOT}/scripts/run-py.sh" copy_clipboard.py "<report.state_dir>/ultimo-report.txt"
@@ -64,5 +71,5 @@ Four short sentences, in this order:
 3. **O que significa**: better or worse than last time, and what weighs most.
 4. **Próximo passo**: what happens next, or what the user must decide.
 
-Then the report inside a four-backtick fence, so it can be copied whole. Then one line with the clipboard
-result. If the legacy version was not confirmed for this run, say so in sentence 3.
+When the user wants the WhatsApp text: then the report inside a four-backtick fence, so it can be copied
+whole, and one line with the clipboard result. If the legacy version was not confirmed for this run, say so in sentence 3.

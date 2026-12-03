@@ -45,7 +45,15 @@ O projeto entrega:
 - o runner, que responde a `-h` e tem `--filter`, `--json-file` e `--summary-file`;
 - o JSON da rodada com `generated_at`, `totals` e `scenarios`, no formato do `--json-file` do runner;
 - de preferência, um alvo `make` que aceite `ORACLE_FILTER`, `ORACLE_JSON_FILE` e `ORACLE_ARGS`.
-  Sem isso, a config guarda o comando direto em `live.command`.
+  Sem isso, a config guarda o comando direto em `live.command`;
+- de preferência, um `--filter` que aceite uma lista separada por vírgula e endpoints `"MÉTODO /caminho"`
+  com `{id}` no lugar do id, e que diga isso no texto de ajuda (`-h`). A detecção lê esse texto
+  (`filter_supports_endpoints`). Sem isso, a rodada roda todos os testes e o report guarda só os endpoints
+  escolhidos (`--endpoint` com `--scenarios`), marcando a rodada como parcial.
+
+A detecção também lista os endpoints dos cenários (`endpoints`): método, caminho do sistema antigo e do
+novo, número de testes e o termo de filtro de cada um. É dessa lista que saem as opções da pergunta
+"Quais endpoints testar?".
 
 Diferenças entre projetos (nome da flag de atestado, `--var`, categorias) são descobertas, não escritas no plugin.
 

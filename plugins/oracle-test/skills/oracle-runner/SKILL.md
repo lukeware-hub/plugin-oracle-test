@@ -66,6 +66,10 @@ On GitHub, the workflow reads the repository secrets; check only that they exist
 
 ## 5. Live run: interview first, then run
 
+The goal of a live run: send the same requests to **two systems**, the old one (legacy) and the new one,
+on the endpoints the user picks, and compare the answers. The interview finds out which endpoints, where
+the tests come from, and what to do with the result.
+
 A live run calls real systems. **Never start one without the interview below, and never without the
 user's final "Disparar" answer**, even when the user already said "roda" or "executa". Ask with the
 AskUserQuestion tool, in pt-BR and in plain words. Every question says, in one line, why it matters. The
@@ -73,9 +77,10 @@ recommended option comes first, marked "(Recomendado)" with its reason. Build ev
 (config, detect output, guide), never from guesses.
 
 Before asking, gather silently: `oracle-test.yml`, the guide, the detect output (`categories`,
-`scenario_count`, `ci_workflows`, flags), the last full run in `report.history`, the time in `timezone`.
+`scenario_count`, `endpoints`, `filter_supports_endpoints`, `ci_workflows`, flags), the last full run in
+`report.history`, the time in `timezone`.
 
-### 5.1 First round (one AskUserQuestion call, up to 4 questions)
+### 5.1 First round (one AskUserQuestion call, 4 questions)
 
 1. **Onde rodar?**
    - "GitHub: workflow `<live.ci.workflow>` na `<live.ci.ref>`": offer it when `live.ci` is set. Recommend it
@@ -83,33 +88,72 @@ Before asking, gather silently: `oracle-test.yml`, the guide, the detect output 
      `<live.ci.ref>`, not of the current branch.
    - "Esta máquina": offer it **only** when `live.local_allowed` is true and the guide allows it.
    - "Cancelar".
-2. **Quais testes?** Options with counts and the plain names from `report.labels`:
-   "Todos (<scenario_count>)", then the one or two biggest groups, e.g. "Só cálculo de valores (325)". Use
-   "Other" for a scenario id or a part of it. Recommend "Todos" for a round that enters the comparison,
-   because a filtered run is partial.
-3. **Repetir cada pedido duas vezes no sistema antigo?** This is three-way. Yes separates noise of the old
-   system from real differences, and it is slower. Recommend yes for a full round, no for a quick check.
-   Ask this only if the runner (or the workflow input) supports it.
-4. **A versão do sistema antigo no ambiente de teste é a `<legacy.version>`?** Options: "Sim, confirmada",
-   "Não sei" (the report says it was not confirmed), "Outra versão" (Other: type which).
+2. **De onde vêm os testes?** (multiSelect) Why: the tests decide what is compared.
+   - "Cenários do projeto (Recomendado)": `<scenario_count>` testes prontos em `<harness.scenarios>`.
+   - "Um roteiro": a document with the steps to test.
+   - "Uma lista de endpoints": the routes to test, in a file or typed.
+   - "Uma massa de dados no SVC": ids of products, proposals or clients that exist in the test environment.
+3. **Quais endpoints testar?** (multiSelect) Why: each endpoint is one route that both systems answer.
+   Options from `endpoints` (biggest first), each with a plain name and its count, e.g.
+   "Simulação de produto · `POST /…/products/{id}/preview` (245 testes)". With more than 3 endpoints:
+   "Todos (<n> endpoints, <scenario_count> testes) (Recomendado)" and the three biggest; "Other" takes more
+   endpoints (`MÉTODO /caminho`), a test group from `report.labels`, or a scenario id. Recommend "Todos"
+   for a round that enters the comparison, because a filtered run is partial.
+4. **Enviar o resultado por WhatsApp?** Why: the group report is a short text anyone understands.
+   - "Sim, montar o texto e copiar (Recomendado)": the plugin writes it and copies it; it never sends a
+     message by itself, the user pastes it in the group.
+   - "Não, só o resumo aqui no chat".
 
-### 5.2 Second round (only what still matters)
+### 5.2 Where the tests are (only when 5.1 question 2 picked something besides the project scenarios)
 
-- **Dados de teste**, when the runner has `--var` or the workflow has id inputs: "Usar os dados padrão do
-  arquivo de cenários (Recomendado)" or "Usar outro produto/proposta" (Other: the id). Explain that an
-  id that does not exist in the test environment makes both sides fail the same way, so it proves nothing.
+Ask **Onde eles estão?** with AskUserQuestion. Search the repository first and offer up to 3 files found
+(e.g. `*.postman_collection.json`, `*.http`, `*.csv`, `docs/**` with "roteiro" or "massa" in the name);
+"Other" takes a path or a link. Then:
+
+- Read only the structure: methods, paths, field names, ids of test records. Never copy a secret, a token,
+  a password or personal data (document numbers, names, e-mails) into the chat, the scenarios or the
+  report. A link you cannot open is an open item: say so, do not guess its content.
+- Roteiro or lista de endpoints: map each item to the `endpoints` of the scenarios. Show what already has
+  tests and what has none. A new scenario is a change to the project: propose it and write it only with
+  the user's OK, never commit it.
+- Massa de dados: its ids become the test data of 5.3 (`--var` or the workflow id inputs). Check that each
+  id is of the kind the scenario expects (product, proposal...).
+- The endpoints found here become the selection of 5.1 question 3; say which ones in one line.
+
+### 5.3 Second round (only what still matters, at most 4 questions per call)
+
+- **Repetir cada pedido duas vezes no sistema antigo?** This is three-way. Yes separates noise of the old
+  system from real differences, and it is slower. Recommend yes for a full round, no for a quick check.
+  Ask this only if the runner (or the workflow input) supports it.
+- **A versão do sistema antigo no ambiente de teste é a `<legacy.version>`?** Options: "Sim, confirmada",
+  "Não sei" (the report says it was not confirmed), "Outra versão" (Other: type which).
+- **Dados de teste**, when the runner has `--var` or the workflow has id inputs, and 5.2 gave no ids:
+  "Usar os dados padrão do arquivo de cenários (Recomendado)" or "Usar outro produto/proposta" (Other: the
+  id). Explain that an id that does not exist in the test environment makes both sides fail the same way,
+  so it proves nothing.
 - **Parar com erro se houver diferença?** (fail-on-diff): recommend yes. The report comes out either way.
 - **Local runs only:** show the credential presence check (section 4). If any is missing, stop here.
 - Midnight: if it is within 10 minutes of midnight in `timezone` and scenarios use relative dates, say so
   and offer "Esperar" or "Cancelar".
 
-### 5.3 Confirmation
+### 5.4 The filter
 
-Show a short summary in plain words: where, which tests, repetition, test data, version, and the exact
-command (never a secret). Then ask: "Disparar agora?" with the options "Disparar", "Ajustar" (back to 5.1)
-and "Cancelar". Run only on "Disparar".
+- All endpoints: no filter.
+- Some endpoints, and `filter_supports_endpoints` is true: the filter is the `filter_term` of each one,
+  joined by commas (`POST /a/{id}/b,GET /c/{id}`). A test group or id from "Other" joins the same list.
+- Some endpoints, and the runner cannot filter by endpoint: run without the filter (or with the test group,
+  if one covers them all) and pass `--endpoint "<filter_term>"` for each one plus `--scenarios
+  <harness.scenarios>` to the report; it keeps only those endpoints and marks the round partial. Say in
+  the confirmation that the run takes longer because every test runs.
 
-### 5.4 Run on GitHub (`live.ci`)
+### 5.5 Confirmation
+
+Show a short summary in plain words: the two systems compared (old `<legacy.version>` x new), where,
+which endpoints and how many tests, where the tests come from, repetition, test data, version, whether the
+WhatsApp text will be made, and the exact command (never a secret). Then ask: "Disparar agora?" with the
+options "Disparar", "Ajustar" (back to 5.1) and "Cancelar". Run only on "Disparar".
+
+### 5.6 Run on GitHub (`live.ci`)
 
 1. `gh workflow run <live.ci.workflow> --ref <live.ci.ref> -f <input>=<value> ...`, using only the names in
    `live.ci.inputs` (from the detect output). **Never** fill a credential input, even if the workflow has
@@ -119,9 +163,10 @@ and "Cancelar". Run only on "Disparar".
 3. Wait in the background (`gh run watch <id> --exit-status`) and say that you are waiting. A failed job
    still produces the report when the result file exists.
 4. `dir="$(mktemp -d)"; gh run download <id> -n <live.ci.artifact_prefix><id> -D "$dir"`. The result is
-   `$dir/<live.ci.json_name>`. Then run `report-whatsapp` with it and `--link <run url>`.
+   `$dir/<live.ci.json_name>`. Then run `report-whatsapp` with it, `--link <run url>`, the WhatsApp
+   answer of 5.1 and, for the fallback of 5.4, the `--endpoint` and `--scenarios` arguments.
 
-### 5.5 Run on this machine (only when allowed)
+### 5.7 Run on this machine (only when allowed)
 
 1. Result file in the system temp folder, never in the project, because the JSON holds response values:
    `json="$(mktemp -d)/oracle-result.json"`.
@@ -130,8 +175,8 @@ and "Cancelar". Run only on "Disparar".
      `ORACLE_FILTER="<filter>" ORACLE_JSON_FILE="$json" ORACLE_ARGS="<extra flags>" make <live.make_target>`
    - Without it: `live.command` with `{filter}`, `{json_file}` and `{args}` replaced.
    - Extra flags only from the detected list, e.g. `--three-way`.
-3. Afterwards, always run the `report-whatsapp` skill with `$json`, even when the run failed or had
-   differences. If the run broke before writing the JSON, quote the runner error (no secrets) and stop.
+3. Afterwards, always run the `report-whatsapp` skill with `$json` (with the WhatsApp answer of 5.1 and
+   the 5.4 fallback arguments), even when the run failed or had differences. If the run broke before writing the JSON, quote the runner error (no secrets) and stop.
 
 ## 6. Classify each difference
 

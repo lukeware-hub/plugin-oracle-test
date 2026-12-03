@@ -67,7 +67,10 @@ class SkillGuardsTest(unittest.TestCase):
                        "--header-allowlist", "never a gate", "presence only", "Never ask for the value",
                        "Never put `VAR=value`", "known_diff", "never \"approved\"", "system temp folder",
                        "Never start one without the interview", "\"Disparar\"", "AskUserQuestion",
-                       "**Never** fill a credential input", "only** when `live.local_allowed` is true"):
+                       "**Never** fill a credential input", "only** when `live.local_allowed` is true",
+                       "**De onde vêm os testes?**", "**Quais endpoints testar?**",
+                       "**Enviar o resultado por WhatsApp?**", "**Onde eles estão?**", "filter_supports_endpoints",
+                       "Never copy a secret", "never sends a"):
             self.assertIn(needle, text, needle)
 
     def test_no_project_specific_text_in_skills(self):
