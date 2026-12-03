@@ -1,0 +1,60 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Entrevista e rodada (/oracle-test:oracle-runner)",
+    "quality_profile": "standard",
+    "views": [
+      { "id": "perguntas", "label": "Perguntas", "focus": ["load", "round1", "where", "round2", "filter"], "note": "Opção recomendada primeiro; cada pergunta diz por que importa." },
+      { "id": "disparo", "label": "Disparo", "focus": ["confirm", "gh", "local"], "note": "Nada roda sem o Disparar." },
+      { "id": "resultado", "label": "Resultado", "focus": ["download", "report"], "note": "O report sai mesmo com diferenças ou falha do job." }
+    ]
+  },
+  "lanes": [
+    { "id": "person", "label": "Pessoa" },
+    { "id": "claude", "label": "Claude + oracle-runner" },
+    { "id": "exec", "label": "GitHub ou esta máquina" },
+    { "id": "stops", "label": "Para", "variant": "exception" }
+  ],
+  "phases": [
+    { "id": "prep", "label": "Carregar", "fromCol": 0, "toCol": 0 },
+    { "id": "ask", "label": "Perguntar", "fromCol": 1, "toCol": 3, "variant": "emphasis" },
+    { "id": "run", "label": "Rodar", "fromCol": 4, "toCol": 4 },
+    { "id": "rep", "label": "Relatar", "fromCol": 5, "toCol": 5, "variant": "dashed" }
+  ],
+  "mainPath": ["ask0", "load", "round1", "where", "round2", "filter", "confirm", "gh", "download", "report"],
+  "nodes": [
+    { "id": "ask0", "lane": "person", "col": 0, "type": "external", "label": "roda o oracle", "sublabel": "pedido" },
+    { "id": "load", "lane": "claude", "col": 0, "type": "frontend", "label": "Lê a ficha", "sublabel": "yml, guia, detect" },
+    { "id": "round1", "lane": "person", "col": 1, "type": "security", "label": "4 perguntas", "sublabel": "onde, origem, rotas", "tag": "+ WhatsApp?" },
+    { "id": "where", "lane": "claude", "col": 1, "type": "frontend", "label": "Onde estão?", "sublabel": "roteiro, lista, massa" },
+    { "id": "round2", "lane": "person", "col": 2, "type": "security", "label": "Mais perguntas", "sublabel": "repetição, versão", "tag": "dados, parar?" },
+    { "id": "filter", "lane": "claude", "col": 2, "type": "frontend", "label": "Monta o filtro", "sublabel": "endpoints ou todos" },
+    { "id": "confirm", "lane": "person", "col": 3, "type": "security", "label": "Disparar?", "sublabel": "resumo + comando", "tag": "Disparar" },
+    { "id": "gh", "lane": "exec", "col": 4, "type": "cloud", "label": "gh workflow", "sublabel": "run + watch" },
+    { "id": "local", "lane": "exec", "col": 3, "type": "backend", "label": "make local", "sublabel": "só se permitido" },
+    { "id": "download", "lane": "claude", "col": 4, "type": "frontend", "label": "Baixa o JSON", "sublabel": "pasta temporária" },
+    { "id": "report", "lane": "person", "col": 5, "type": "messagebus", "label": "Resumo + texto", "sublabel": "WhatsApp só com Sim" },
+    { "id": "cancel", "lane": "stops", "col": 3, "type": "security", "label": "Cancelar", "sublabel": "nada roda" },
+    { "id": "nocred", "lane": "stops", "col": 4, "type": "security", "label": "Para", "sublabel": "falta credencial" }
+  ],
+  "edges": [
+    { "from": "ask0", "to": "load" },
+    { "from": "load", "to": "round1" },
+    { "from": "round1", "to": "where", "label": "não só cenários" },
+    { "from": "where", "to": "round2" },
+    { "from": "round2", "to": "filter" },
+    { "from": "filter", "to": "confirm" },
+    { "from": "confirm", "to": "gh", "label": "Disparar", "variant": "emphasis" },
+    { "from": "gh", "to": "download", "label": "artefato" },
+    { "from": "download", "to": "report" },
+    { "from": "confirm", "to": "local", "label": "local", "variant": "dashed" },
+    { "from": "confirm", "to": "cancel", "label": "Cancelar", "variant": "security", "role": "error" },
+    { "from": "local", "to": "nocred", "label": "sem segredo", "variant": "security", "role": "error" }
+  ],
+  "cards": [
+    { "dot": "violet", "title": "Primeira rodada", "items": ["Onde rodar? GitHub ou esta máquina", "De onde vêm os testes?", "Quais endpoints?", "Enviar por WhatsApp?"] },
+    { "dot": "cyan", "title": "Segunda rodada", "items": ["repetir no sistema antigo (three-way)", "versão do sistema antigo confirmada?", "dados de teste padrão ou outro id", "parar com erro se houver diferença?"] },
+    { "dot": "rose", "title": "Regras", "items": ["credencial nunca no chat nem em flag", "campo de credencial do workflow vazio", "resultado fica fora do projeto"] }
+  ]
+}

@@ -1,0 +1,489 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Plugin oracle-test: o que mora onde",
+    "quality_profile": "standard",
+    "viewBox": [
+      1380,
+      840
+    ],
+    "views": [
+      {
+        "id": "preparar",
+        "label": "Preparar o projeto",
+        "focus": [
+          "claude",
+          "setup",
+          "prepscripts",
+          "config",
+          "harness"
+        ],
+        "note": "oracle-setup detecta o harness e escreve a ficha, o guia, o Makefile e o filtro no projeto."
+      },
+      {
+        "id": "rodar",
+        "label": "Rodada pelo GitHub",
+        "focus": [
+          "claude",
+          "runner",
+          "config",
+          "workflow",
+          "secrets",
+          "harness",
+          "legacy",
+          "newsys"
+        ],
+        "note": "oracle-runner lê a ficha e dispara o workflow; o harness manda o mesmo pedido aos dois sistemas."
+      },
+      {
+        "id": "relatar",
+        "label": "Report e lembrete",
+        "focus": [
+          "artifact",
+          "report",
+          "reportscripts",
+          "history",
+          "hook",
+          "claude"
+        ],
+        "note": "O resultado volta como artefato; o report grava a rodada e o hook lembra de fazê-lo."
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "person",
+      "type": "external",
+      "label": "Pessoa",
+      "sublabel": "pede em português",
+      "pos": [
+        40,
+        340
+      ],
+      "size": [
+        140,
+        64
+      ]
+    },
+    {
+      "id": "claude",
+      "type": "frontend",
+      "label": "Claude Code",
+      "sublabel": "sessão no projeto",
+      "pos": [
+        250,
+        340
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "market",
+      "type": "cloud",
+      "label": "Marketplace luke-oracle",
+      "sublabel": "repositório público",
+      "pos": [
+        40,
+        110
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "tag": "tag + release"
+    },
+    {
+      "id": "setup",
+      "type": "backend",
+      "label": "oracle-setup",
+      "sublabel": "prepara o projeto",
+      "pos": [
+        500,
+        70
+      ],
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "runner",
+      "type": "backend",
+      "label": "oracle-runner",
+      "sublabel": "perguntas + rodada",
+      "pos": [
+        720,
+        70
+      ],
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "report",
+      "type": "backend",
+      "label": "report-whatsapp",
+      "sublabel": "resumo + texto do grupo",
+      "pos": [
+        940,
+        70
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "hook",
+      "type": "messagebus",
+      "label": "hook",
+      "sublabel": "lembrete após Bash",
+      "pos": [
+        1180,
+        70
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "prepscripts",
+      "type": "backend",
+      "label": "detect_harness + prepare_project",
+      "sublabel": "scripts Python + templates",
+      "pos": [
+        440,
+        200
+      ],
+      "size": [
+        220,
+        64
+      ]
+    },
+    {
+      "id": "reportscripts",
+      "type": "backend",
+      "label": "report_whatsapp + copy_clipboard",
+      "sublabel": "scripts Python",
+      "pos": [
+        920,
+        200
+      ],
+      "size": [
+        230,
+        64
+      ]
+    },
+    {
+      "id": "config",
+      "type": "database",
+      "label": "oracle-test.yml",
+      "sublabel": "ficha do projeto",
+      "pos": [
+        500,
+        420
+      ],
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "history",
+      "type": "database",
+      "label": "guia + historico.jsonl",
+      "sublabel": "docs/oracle",
+      "pos": [
+        960,
+        420
+      ],
+      "size": [
+        180,
+        64
+      ]
+    },
+    {
+      "id": "workflow",
+      "type": "backend",
+      "label": "workflow da rodada",
+      "sublabel": "workflow_dispatch",
+      "pos": [
+        720,
+        420
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "harness",
+      "type": "backend",
+      "label": "harness em Go",
+      "sublabel": "cmd/oracle-capture + cenários",
+      "pos": [
+        720,
+        580
+      ],
+      "size": [
+        210,
+        64
+      ],
+      "tag": "Makefile"
+    },
+    {
+      "id": "secrets",
+      "type": "security",
+      "label": "segredos do GitHub",
+      "sublabel": "credenciais dos dois lados",
+      "pos": [
+        470,
+        600
+      ],
+      "size": [
+        190,
+        64
+      ]
+    },
+    {
+      "id": "artifact",
+      "type": "database",
+      "label": "artefato JSON",
+      "sublabel": "resultado da rodada",
+      "pos": [
+        740,
+        720
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "legacy",
+      "type": "external",
+      "label": "Sistema antigo",
+      "sublabel": "o oráculo",
+      "pos": [
+        1190,
+        500
+      ],
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "newsys",
+      "type": "external",
+      "label": "Sistema novo",
+      "sublabel": "o que substitui",
+      "pos": [
+        1190,
+        640
+      ],
+      "size": [
+        160,
+        64
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Plugin oracle-test (genérico)",
+      "wraps": [
+        "setup",
+        "runner",
+        "report",
+        "hook",
+        "prepscripts",
+        "reportscripts"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Projeto (qualquer um com o harness)",
+      "wraps": [
+        "config",
+        "history",
+        "workflow",
+        "harness",
+        "secrets",
+        "artifact"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "ask",
+      "from": "person",
+      "to": "claude",
+      "label": "pedido",
+      "variant": "emphasis"
+    },
+    {
+      "id": "install",
+      "from": "market",
+      "to": "claude",
+      "label": "plugin install",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "use-setup",
+      "from": "claude",
+      "to": "setup",
+      "label": "1. prepara",
+      "fromSide": "right",
+      "toSide": "left",
+      "labelAt": [
+        424,
+        278
+      ]
+    },
+    {
+      "id": "setup-scripts",
+      "from": "setup",
+      "to": "prepscripts",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "write-config",
+      "from": "prepscripts",
+      "to": "config",
+      "label": "escreve",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "runner-config",
+      "from": "runner",
+      "to": "workflow",
+      "label": "gh workflow run",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "config-runner",
+      "from": "config",
+      "to": "workflow",
+      "label": "lê a ficha",
+      "variant": "dashed"
+    },
+    {
+      "id": "wf-secrets",
+      "from": "workflow",
+      "to": "secrets",
+      "label": "segredos",
+      "variant": "security",
+      "fromSide": "left",
+      "toSide": "top"
+    },
+    {
+      "id": "wf-harness",
+      "from": "workflow",
+      "to": "harness",
+      "label": "go run",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "to-legacy",
+      "from": "harness",
+      "to": "legacy",
+      "label": "mesmo pedido",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "to-new",
+      "from": "harness",
+      "to": "newsys",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "result",
+      "from": "harness",
+      "to": "artifact",
+      "label": "JSON",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        825,
+        682
+      ]
+    },
+    {
+      "id": "download",
+      "from": "artifact",
+      "to": "reportscripts",
+      "label": "download",
+      "variant": "dashed",
+      "fromSide": "right",
+      "toSide": "bottom"
+    },
+    {
+      "id": "report-scripts",
+      "from": "report",
+      "to": "reportscripts",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "write-history",
+      "from": "reportscripts",
+      "to": "history",
+      "label": "grava a rodada",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelDy": 40
+    },
+    {
+      "id": "remind",
+      "from": "hook",
+      "to": "report",
+      "label": "lembra",
+      "variant": "dashed",
+      "fromSide": "left",
+      "toSide": "right"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "violet",
+      "title": "Plugin (genérico)",
+      "items": [
+        "3 skills + 1 hook",
+        "scripts Python só com a biblioteca padrão",
+        "nenhum dado de projeto"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Projeto",
+      "items": [
+        "oracle-test.yml, guia e histórico versionados",
+        "harness em Go e cenários são código do projeto",
+        "workflow roda com os segredos do repositório"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Segurança",
+      "items": [
+        "credencial só em segredo ou variável de ambiente",
+        "nada roda sem o Disparar",
+        "WhatsApp só com o Sim"
+      ]
+    }
+  ]
+}

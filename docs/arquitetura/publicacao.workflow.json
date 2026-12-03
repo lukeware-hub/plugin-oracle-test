@@ -1,0 +1,242 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Pipeline de publicação do plugin",
+    "quality_profile": "standard",
+    "views": [
+      {
+        "id": "ci",
+        "label": "Checagens",
+        "focus": [
+          "pr",
+          "matrix",
+          "validate",
+          "scan"
+        ],
+        "note": "Testes em 3 sistemas e 2 versões de Python, validação do plugin e varredura de termos."
+      },
+      {
+        "id": "release",
+        "label": "Versão",
+        "focus": [
+          "merge",
+          "tag"
+        ],
+        "note": "A versão do CHANGELOG, do plugin.json e do marketplace.json precisa ser a mesma."
+      },
+      {
+        "id": "install",
+        "label": "Instalação",
+        "focus": [
+          "update"
+        ],
+        "note": "Quem usa atualiza o marketplace e o plugin, depois recarrega."
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "dev",
+      "label": "Quem mantém"
+    },
+    {
+      "id": "ci",
+      "label": "GitHub Actions"
+    },
+    {
+      "id": "gh",
+      "label": "Repositório público"
+    },
+    {
+      "id": "user",
+      "label": "Quem usa"
+    },
+    {
+      "id": "stops",
+      "label": "Bloqueia",
+      "variant": "exception"
+    }
+  ],
+  "phases": [
+    {
+      "id": "p_change",
+      "label": "Mudar",
+      "fromCol": 0,
+      "toCol": 0
+    },
+    {
+      "id": "p_check",
+      "label": "Checar",
+      "fromCol": 1,
+      "toCol": 3,
+      "variant": "emphasis"
+    },
+    {
+      "id": "p_ver",
+      "label": "Versionar",
+      "fromCol": 4,
+      "toCol": 4
+    },
+    {
+      "id": "p_inst",
+      "label": "Instalar",
+      "fromCol": 5,
+      "toCol": 5,
+      "variant": "dashed"
+    }
+  ],
+  "mainPath": [
+    "branch",
+    "pr",
+    "matrix",
+    "validate",
+    "scan",
+    "merge",
+    "tag",
+    "update"
+  ],
+  "nodes": [
+    {
+      "id": "branch",
+      "lane": "dev",
+      "col": 0,
+      "type": "frontend",
+      "label": "Branch",
+      "sublabel": "CHANGELOG + versões"
+    },
+    {
+      "id": "pr",
+      "lane": "gh",
+      "col": 0,
+      "type": "cloud",
+      "label": "Pull request",
+      "sublabel": "checklist"
+    },
+    {
+      "id": "matrix",
+      "lane": "ci",
+      "col": 1,
+      "type": "backend",
+      "label": "unittest",
+      "sublabel": "3 sistemas x 2 Python"
+    },
+    {
+      "id": "validate",
+      "lane": "ci",
+      "col": 2,
+      "type": "backend",
+      "label": "Validação",
+      "sublabel": "claude plugin validate"
+    },
+    {
+      "id": "scan",
+      "lane": "ci",
+      "col": 3,
+      "type": "security",
+      "label": "Varredura",
+      "sublabel": "DENYLIST + regras"
+    },
+    {
+      "id": "merge",
+      "lane": "dev",
+      "col": 3,
+      "type": "frontend",
+      "label": "Merge",
+      "sublabel": "com o OK"
+    },
+    {
+      "id": "tag",
+      "lane": "gh",
+      "col": 4,
+      "type": "cloud",
+      "label": "Tag + release",
+      "sublabel": "igual ao CHANGELOG"
+    },
+    {
+      "id": "update",
+      "lane": "user",
+      "col": 5,
+      "type": "frontend",
+      "label": "Atualiza",
+      "sublabel": "marketplace + plugin",
+      "tag": "/reload-plugins"
+    },
+    {
+      "id": "fail",
+      "lane": "stops",
+      "col": 3,
+      "type": "security",
+      "label": "CI vermelha",
+      "sublabel": "sem merge"
+    }
+  ],
+  "edges": [
+    {
+      "from": "branch",
+      "to": "pr"
+    },
+    {
+      "from": "pr",
+      "to": "matrix"
+    },
+    {
+      "from": "matrix",
+      "to": "validate"
+    },
+    {
+      "from": "validate",
+      "to": "scan"
+    },
+    {
+      "from": "scan",
+      "to": "merge",
+      "label": "verde",
+      "variant": "emphasis"
+    },
+    {
+      "from": "merge",
+      "to": "tag"
+    },
+    {
+      "from": "scan",
+      "to": "fail",
+      "label": "termo proibido",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "from": "tag",
+      "to": "update",
+      "label": "nova versão"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "violet",
+      "title": "Checagens",
+      "items": [
+        "ubuntu, windows e macos",
+        "Python 3.10 e 3.13",
+        "claude plugin validate"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Versão única",
+      "items": [
+        "CHANGELOG, plugin.json e marketplace.json iguais",
+        "tag e release com o mesmo número"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Repositório público",
+      "items": [
+        "lista de bloqueio fora do repositório",
+        "só URLs de hosts permitidos",
+        "sem e-mail, CPF ou UUID fora dos testes"
+      ]
+    }
+  ]
+}

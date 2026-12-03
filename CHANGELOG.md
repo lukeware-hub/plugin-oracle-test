@@ -8,6 +8,9 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões: 
 - README com a seção Arquitetura: sete diagramas em Mermaid (visão geral do que mora no plugin e no projeto,
   pipeline de publicação, preparação do projeto, perguntas antes da rodada, rodada pelo GitHub passo a
   passo, report e lembrete automático) e a tabela do que cada passo da preparação escreve no projeto.
+- `docs/arquitetura/` com cinco diagramas interativos feitos com o Archify (visão geral, publicação,
+  preparar o projeto, entrevista e rodada, rodada pelo GitHub): especificação `.json`, página `.html` e
+  prévia `.png`, ligados no README.
 
 ## [2.3.1] - 2026-12-03
 

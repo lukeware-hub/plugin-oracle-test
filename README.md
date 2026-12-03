@@ -267,6 +267,35 @@ flowchart TD
 
 O hook nunca falha o comando: qualquer erro termina em silêncio.
 
+### 8. Diagramas interativos (Archify)
+
+A pasta [`docs/arquitetura/`](docs/arquitetura/) tem os mesmos fluxos em versão detalhada, feitos com o
+Archify. Cada diagrama tem três arquivos: a especificação (`.json`, a fonte), a página interativa
+(`.html`, com zoom, busca, foco por parte, tema claro ou escuro e exportação em PNG ou SVG) e uma prévia
+(`.png`). Para usar a página, baixe o `.html` e abra no navegador; o GitHub mostra só o código dela.
+
+| Diagrama | O que mostra | Página | Fonte |
+|---|---|---|---|
+| Visão geral | o que mora no plugin, no projeto e fora dele, e como se ligam | [visao-geral.html](docs/arquitetura/visao-geral.html) | [json](docs/arquitetura/visao-geral.architecture.json) |
+| Publicação | branch, PR, checagens da CI, merge, tag, release e atualização | [publicacao.html](docs/arquitetura/publicacao.html) | [json](docs/arquitetura/publicacao.workflow.json) |
+| Preparar o projeto | os passos do `oracle-setup`, as três perguntas e onde ele para | [preparar-projeto.html](docs/arquitetura/preparar-projeto.html) | [json](docs/arquitetura/preparar-projeto.workflow.json) |
+| Entrevista e rodada | as perguntas do `oracle-runner`, o Disparar e o resultado | [entrevista-rodada.html](docs/arquitetura/entrevista-rodada.html) | [json](docs/arquitetura/entrevista-rodada.workflow.json) |
+| Rodada pelo GitHub | a sequência de mensagens entre pessoa, Claude, GitHub, runner e os dois sistemas | [rodada-github.html](docs/arquitetura/rodada-github.html) | [json](docs/arquitetura/rodada-github.sequence.json) |
+
+![Visão geral](docs/arquitetura/visao-geral.png)
+
+![Preparar o projeto](docs/arquitetura/preparar-projeto.png)
+
+![Entrevista e rodada](docs/arquitetura/entrevista-rodada.png)
+
+![Rodada pelo GitHub](docs/arquitetura/rodada-github.png)
+
+![Publicação](docs/arquitetura/publicacao.png)
+
+As prévias são capturas de tela da página e podem cortar a parte de baixo dos diagramas mais altos; a
+página `.html` mostra tudo. Os botões e menus da página ficam em inglês, porque o Archify só traduz a
+interface para inglês e chinês; o conteúdo dos diagramas está em português.
+
 ## Documentação
 
 - [Manual de uso](docs/MANUAL-DE-USO.md): instalar, configurar, rodar e ler o report.
