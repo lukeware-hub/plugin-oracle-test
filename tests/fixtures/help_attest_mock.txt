@@ -1,0 +1,15 @@
+Usage of oracle-capture:
+  -allow-unsanctioned-taxpayer
+    	Execução viva LOCAL
+  -attest-scr-mock
+    	Atesta que o legado roda com mock
+  -fail-on-diff
+    	Exit 1 com divergência (default true)
+  -filter string
+    	Substring do id ou da categoria
+  -json-file string
+    	Arquivo JSON
+  -summary-file string
+    	Arquivo Markdown (default "oracle-diff-summary.md")
+  -three-way
+    	Legado x Legado x Novo

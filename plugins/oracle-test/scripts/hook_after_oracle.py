@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""PostToolUse / PostToolUseFailure hook (Bash): after a live oracle run, reminds Claude to build the report.
+
+Silent (no output, exit 0) unless all of these hold:
+- an `oracle-test.yml` exists in the event cwd or a parent folder (up to the git root);
+- that config does not set `report_reminder: false` at the top level;
+- one segment of the command (split on &&, ||, ;, | and newlines) is a live run: `make ... oracle-diff`
+  (or the config's `make_target`) or `go run ... oracle-capture`, and not a help or dry run.
+Never fails the tool call: any error ends in exit 0 with no output.
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I drops the script folder from sys.path
+from _common import find_config, setup_utf8  # noqa: E402
+
+SPLIT = re.compile(r"&&|\|\||;|\||\n")
+GO_RUN = re.compile(r"\bgo\s+run\b.*\boracle-capture\b")
+MAKE = re.compile(r"\b(?:g?make)\b")
+HELP_OR_DRY = re.compile(r"(?<![\w-])(?:-h|--help|-help|-n|--dry-run|--just-print)(?![\w-])")
+REMINDER_OFF = re.compile(r"^report_reminder:\s*(?:false|no|off)\s*(?:#.*)?$", re.M | re.I)
+MAKE_TARGET = re.compile(r"^\s+make_target:\s*[\"']?([\w.-]+)", re.M)
+
+NOW = ("A rodada viva do teste de comparação acabou de rodar. Acione a skill report-whatsapp do plugin oracle-test "
+       "e entregue o resumo simples no chat e o report pronto para colar no grupo, mesmo que a rodada tenha "
+       "diferenças ou tenha falhado.")
+LATER = ("A rodada viva do teste de comparação começou em segundo plano. Quando ela terminar, acione a skill "
+         "report-whatsapp do plugin oracle-test e entregue o resumo simples e o report para o grupo.")
+
+
+def is_live(command: str, target: str) -> bool:
+    for segment in SPLIT.split(command):
+        if HELP_OR_DRY.search(segment):
+            continue
+        if GO_RUN.search(segment):
+            return True
+        if MAKE.search(segment) and re.search(rf"(?<![\w-]){re.escape(target)}(?![\w-])", segment):
+            return True
+    return False
+
+
+def message(event: dict) -> str | None:
+    tool_input = event.get("tool_input") or {}
+    command = tool_input.get("command") or ""
+    if not command.strip():
+        return None
+    config = find_config(event.get("cwd") or ".")
+    if not config:
+        return None
+    text = config.read_text(encoding="utf-8", errors="replace")
+    if REMINDER_OFF.search(text):
+        return None
+    m = MAKE_TARGET.search(text)
+    if not is_live(command, m.group(1) if m else "oracle-diff"):
+        return None
+    return LATER if tool_input.get("run_in_background") else NOW
+
+
+def main() -> None:
+    setup_utf8()
+    try:
+        event = json.loads(sys.stdin.buffer.read().decode("utf-8", errors="replace"))
+        text = message(event) if isinstance(event, dict) else None
+    except Exception:  # a reminder must never break the tool call
+        return
+    if text:
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": event.get("hook_event_name", "PostToolUse"),
+                                                 "additionalContext": text}}, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,13 @@
+Usage of oracle-capture:
+  -attest-legacy-isolated
+    	Atesta que o legado roda isolado
+  -filter string
+    	Substring do id ou da categoria
+  -json-file string
+    	Arquivo JSON
+  -summary-file string
+    	Arquivo Markdown
+  -three-way
+    	Legado x Legado x Novo
+  -var value
+    	nome=valor

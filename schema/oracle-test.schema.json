@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/lukeware-hub/plugin-oracle-test/schema/oracle-test.schema.json",
+  "title": "oracle-test.yml",
+  "description": "Configuração por projeto do plugin oracle-test. Não guarda segredo: só nomes de variáveis de ambiente.",
+  "type": "object",
+  "required": ["version", "project", "harness", "legacy", "live", "report"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "project": { "type": "string", "minLength": 1 },
+    "github_repo": { "type": "string", "pattern": "^$|^[\\w.-]+/[\\w.-]+$" },
+    "timezone": { "type": "string", "default": "America/Sao_Paulo" },
+    "utc_offset": { "type": "string", "pattern": "^[+-]\\d{2}:\\d{2}$" },
+    "report_reminder": { "type": "boolean", "default": true },
+    "harness": {
+      "type": "object",
+      "required": ["runner", "scenarios", "offline"],
+      "additionalProperties": false,
+      "properties": {
+        "runner": { "type": "string", "default": "./cmd/oracle-capture" },
+        "build_tags": { "type": "string", "default": "oracle" },
+        "scenarios": { "type": "string", "default": "tests/oracle/scenarios.yml" },
+        "offline": { "type": "string", "default": "make oracle-test" }
+      }
+    },
+    "legacy": {
+      "type": "object",
+      "required": ["version"],
+      "additionalProperties": false,
+      "properties": {
+        "version": { "type": "string" },
+        "commit": { "type": "string", "pattern": "^$|^[0-9a-f]{7,40}$" },
+        "snapshot": { "type": "string" }
+      }
+    },
+    "live": {
+      "type": "object",
+      "required": ["env_required"],
+      "additionalProperties": false,
+      "properties": {
+        "make_target": { "type": "string", "default": "oracle-diff" },
+        "command": { "type": "string", "description": "Só sem o contrato do Makefile. Marcadores: {filter}, {json_file}, {args}." },
+        "env_required": { "type": "array", "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" } }
+      }
+    },
+    "guide": { "type": "string" },
+    "docs": { "type": "array", "items": { "type": "string" } },
+    "report": {
+      "type": "object",
+      "required": ["title", "history"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string" },
+        "intro": { "type": "string" },
+        "history": { "type": "string", "default": "docs/oracle/historico.jsonl" },
+        "state_dir": { "type": "string", "default": ".claude/oracle-report" },
+        "labels": { "type": "object", "additionalProperties": { "type": "string" } }
+      }
+    }
+  }
+}

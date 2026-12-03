@@ -1,0 +1,10 @@
+.PHONY: oracle-diff
+oracle-diff: export ORACLE_FILTER := $(ORACLE_FILTER)
+oracle-diff: export ORACLE_JSON_FILE := $(ORACLE_JSON_FILE)
+oracle-diff: export ORACLE_ARGS := $(ORACLE_ARGS)
+oracle-diff:
+	go run -tags oracle ./cmd/oracle-capture --filter "$$ORACLE_FILTER" \
+		$${ORACLE_JSON_FILE:+--json-file "$$ORACLE_JSON_FILE"} $$ORACLE_ARGS
+
+other:
+	echo nothing

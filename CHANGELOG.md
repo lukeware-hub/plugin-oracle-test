@@ -1,0 +1,33 @@
+# Changelog
+
+Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões: [SemVer](https://semver.org/lang/pt-BR/).
+
+## [2.0.0] - 2026-12-03
+
+Primeira versão pública. Ela substitui a 1.0.0, que era distribuída como pasta e só servia a um projeto.
+
+### Mudou
+- O plugin não guarda mais nada de um projeto. Cada projeto declara o que é seu em `oracle-test.yml`.
+- O report do grupo foi reescrito para qualquer pessoa entender: até 20 linhas, sem termos técnicos, com o
+  que é o teste, o resultado, a comparação com a última vez, o que ainda difere e o próximo passo. O script
+  recusa termos técnicos (código de saída 3).
+- O resumo no chat depois da rodada tem quatro frases: o que rodou, o resultado, o que significa e o próximo passo.
+- Flags e categorias do runner são descobertas no projeto (`go run ... -h` e o arquivo de cenários).
+- O histórico das rodadas passa a ser versionado no projeto (`report.history`); o antigo é importado com
+  `--import-history`.
+- A skill de domínio de um projeto saiu do plugin. As regras de domínio ficam no guia do projeto (`guide`).
+- O gerador do plugin saiu: o repositório é a fonte.
+
+### Corrigido
+- O report quebrava no Windows: saída com emoji num pipe (`cp1252`) e fuso sem o pacote `tzdata`.
+- O report não achava o resultado da rodada: o JSON agora é gravado sempre, numa pasta temporária.
+- A cópia para a área de transferência usava o caminho errado e só existia no macOS.
+- A versão do sistema antigo estava fixa no texto. Agora vem da config e é conferida com `git`.
+- A orientação de credenciais deixava o segredo no histórico da conversa.
+- A conta do `gh` estava fixa.
+- O lembrete falhava com comandos encadeados e em subpastas, e não podia ser desligado.
+- A rodada parcial era só um palpite pelo número de testes. Agora a skill informa `--scope`.
+
+## [1.0.0] - 2026-11-30
+
+Versão interna, distribuída como pasta compactada.

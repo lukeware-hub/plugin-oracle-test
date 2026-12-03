@@ -1,0 +1,7 @@
+scenarios:
+  - id: "a-1"
+    category: "calc"
+  - id: "a-2"
+    category: calc
+  - id: "b-1"
+    category: "negative"

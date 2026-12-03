@@ -1,0 +1,36 @@
+# oracle-test.yml: configuração do plugin oracle-test para ESTE projeto.
+# Fica na raiz do repositório e é versionada. Nunca coloque segredo aqui: só nomes de variáveis de ambiente.
+version: 1
+project: my-service
+github_repo: owner/repo            # opcional: usado para achar PRs de correção
+timezone: America/Sao_Paulo
+utc_offset: "-03:00"               # usado só se a máquina não tiver dados de fuso
+report_reminder: true              # false desliga o lembrete automático depois da rodada viva
+
+harness:
+  runner: ./cmd/oracle-capture
+  build_tags: oracle
+  scenarios: tests/oracle/scenarios.yml
+  offline: make oracle-test
+
+legacy:
+  version: vX.Y.Z                  # versão do sistema antigo usada como referência
+  commit: abc1234
+  snapshot: ""                     # opcional: pasta com o código do sistema antigo nesse commit
+
+live:
+  make_target: oracle-diff         # o alvo aceita ORACLE_FILTER, ORACLE_JSON_FILE e ORACLE_ARGS
+  command: ""                      # só se o Makefile ainda não aceitar ORACLE_JSON_FILE/ORACLE_ARGS;
+                                   # use {filter}, {json_file} e {args}
+  env_required: [LEGACY_CLIENT_ID, LEGACY_CLIENT_SECRET, NEW_CLIENT_ID, NEW_CLIENT_SECRET]
+
+guide: docs/oracle/ORACLE.md       # regras do domínio deste projeto (rotas, precisão, casos conhecidos)
+docs: []                           # outros arquivos com decisões e pendências
+
+report:
+  title: my-service
+  intro: ""                        # opcional: troca a frase "O que é" do report
+  history: docs/oracle/historico.jsonl
+  state_dir: .claude/oracle-report # local, fora do git
+  labels:                          # nome simples de cada categoria de cenário
+    negative: pedidos inválidos
