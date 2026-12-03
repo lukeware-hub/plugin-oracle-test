@@ -245,6 +245,20 @@ def import_history(target: Path, source: str | None) -> None:
                           newline="\n")
 
 
+def join_offset(argv: list[str]) -> list[str]:
+    """`--utc-offset -03:00` looks like an option to argparse before Python 3.14: glue it as `--utc-offset=-03:00`."""
+    out: list[str] = []
+    i = 0
+    while i < len(argv):
+        if argv[i] == "--utc-offset" and i + 1 < len(argv):
+            out.append(f"--utc-offset={argv[i + 1]}")
+            i += 2
+            continue
+        out.append(argv[i])
+        i += 1
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     setup_utf8()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -263,7 +277,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out")
     ap.add_argument("--import-history")
     ap.add_argument("--no-save", action="store_true")
-    args = ap.parse_args(argv)
+    args = ap.parse_args(join_offset(sys.argv[1:] if argv is None else argv))
     try:
         tz, tz_label, warn = resolve_tz(args.timezone, args.utc_offset)
         if warn:

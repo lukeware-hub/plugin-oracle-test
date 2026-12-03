@@ -37,6 +37,10 @@ class FormatTest(unittest.TestCase):
         self.assertEqual(rw.fmt_pct(0.4), "0,4%")
         self.assertEqual(rw.fmt_pct(0.0), "0%")
 
+    def test_negative_offset_value_kept(self):
+        self.assertEqual(rw.join_offset(["--utc-offset", "-03:00", "--scope", "full"]),
+                         ["--utc-offset=-03:00", "--scope", "full"])
+
     def test_default_next(self):
         self.assertIn("os 2 casos diferentes", rw.default_next({"divergence": 2, "error": 0}))
         self.assertIn("o teste que não rodou", rw.default_next({"divergence": 0, "error": 1}))
