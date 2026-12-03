@@ -25,12 +25,24 @@ claude plugin install oracle-test@luke-oracle
 
 ## Configurar um projeto (uma vez)
 
-Dentro do projeto, peça ao Claude: "configura o oracle neste projeto" (ou `/oracle-test:oracle-setup`).
-Ele confere o harness, descobre as flags e categorias e escreve o `oracle-test.yml` na raiz. Revise e
-versione esse arquivo junto com o projeto.
+Dentro do projeto, peça ao Claude: "prepara o projeto para o oracle" (ou `/oracle-test:oracle-setup`).
+Ele trabalha numa branch nova, a partir da branch principal atualizada, e faz tudo em ordem:
 
-Se o `make` do projeto ainda não aceitar `ORACLE_JSON_FILE` e `ORACLE_ARGS`, o Claude mostra a mudança
-sugerida para o Makefile. Até ela entrar, a config guarda o comando direto (`live.command`).
+1. Confere o harness e descobre as flags, os grupos de testes, os endpoints e o workflow do GitHub.
+2. Junta os dados do projeto (nome, versão do sistema antigo, regras de rodada) e pergunta "Os dados estão
+   certos?" antes de escrever.
+3. Escreve o `oracle-test.yml` na raiz.
+4. Ajusta o alvo `make` para aceitar `ORACLE_JSON_FILE` e `ORACLE_ARGS`. Sem essas variáveis, o comando
+   fica igual ao de antes.
+5. Deixa o filtro do runner aceitar uma lista de endpoints (`MÉTODO /caminho`) e cria o teste dele. Só mexe
+   no código se ele tiver o formato conhecido; se não tiver, avisa e o report filtra por endpoint.
+6. Escreve o guia do projeto (`docs/oracle/ORACLE.md`) a partir do modelo, só com o que o projeto mostra, e
+   cria o histórico das rodadas.
+7. Mostra onde o projeto ainda cita uma versão antiga do sistema antigo e troca só com o seu OK.
+8. Roda a checagem offline, mostra o que mudou e pergunta **"Abrir o PR com estas mudanças?"**. Com o
+   "Sim", faz o commit, o push e abre o PR com o checklist. O merge fica com você.
+
+Cada passo pode rodar de novo sem estragar nada: o que já está feito fica como está.
 
 ## Usar no dia a dia
 

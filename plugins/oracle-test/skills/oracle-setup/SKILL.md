@@ -1,68 +1,138 @@
 ---
 name: oracle-setup
-description: "Prepares a project for the oracle test (legacy x new service comparison): checks that the oracle-capture harness exists, detects its flags, categories and Makefile contract, and writes oracle-test.yml at the project root. Use when: \"configurar oracle\", \"setup oracle\", \"oracle-test.yml\", \"preparar teste oráculo\", or when oracle-runner finds no config."
+description: "Prepares a project for the oracle test (legacy x new service comparison) end to end: checks the oracle-capture harness, writes oracle-test.yml, the project guide and the run history, adds the Makefile contract, lets the runner filter by endpoint, updates the legacy version, and opens a pull request with a checklist after the user says so. Use when: \"preparar o projeto\", \"preparar teste oráculo\", \"configurar oracle\", \"setup oracle\", \"oracle-test.yml\", or when oracle-runner finds no config."
 user-invocable: true
 ---
 
-# Oracle setup
+# Oracle setup: prepare the project
 
-Prepares one project. The harness (the Go runner `cmd/oracle-capture` and its comparator) is a
-**prerequisite of the project**: this plugin never writes or copies it. Talk to the user in pt-BR,
-in plain words.
+Prepares one project so that `oracle-runner` and `report-whatsapp` work in it. The plugin stays generic:
+every value comes from the project (detection, files, git) or from the user. The harness (the Go runner
+`cmd/oracle-capture` and its comparator) is a **prerequisite of the project**: this skill never writes or
+copies it; it only applies the small, known changes below. Talk to the user in pt-BR, in plain words.
 
-## 1. Detect
+Run the steps in order. Each script step prints one JSON line with `status` (`changed`, `unchanged`,
+`skipped` or `refused`), the files it touched and notes. Keep them for the checklist of step 9.
 
-From the project root:
+## 1. Branch
+
+The work happens on a new branch from the up-to-date default branch, never on top of someone's work:
 
 ```bash
-sh "${CLAUDE_PLUGIN_ROOT}/scripts/run-py.sh" detect_harness.py --root .
+git status --porcelain   # must be empty; if not, stop and ask the user what to do with the changes
+git fetch origin && git switch -c chore/oracle-test-setup origin/<default branch>
 ```
 
-Pass `--runner`, `--tags`, `--scenarios` or `--make-target` when the project uses other paths. The
-script prints JSON. Its exit code is 0 when the minimum contract holds and 1 when something is missing.
+If the branch name exists, ask for another one.
+
+## 2. Detect
+
+```bash
+det="$(mktemp -d)/detect.json"
+sh "${CLAUDE_PLUGIN_ROOT}/scripts/run-py.sh" detect_harness.py --root . > "$det"
+```
+
+Pass `--runner`, `--tags`, `--scenarios` or `--make-target` when the project uses other paths.
 
 - `flags` comes from the real `go run -tags <tags> <runner> -h`. If that fails, `problems` says why
-  (usually `go mod download` is needed). Do not retry with `--source-scan` unless the user agrees. Its
-  result is marked less reliable.
+  (usually `go mod download` is needed). Do not retry with `--source-scan` unless the user agrees.
 - Minimum contract: the runner exists, answers `-h`, and has `--filter`, `--json-file` and
-  `--summary-file`. If anything is missing, list it to the user and **stop**. Do not write a config for a
-  project that cannot run.
+  `--summary-file`. If anything is missing, list it to the user and **stop**.
 
-## 2. Write `oracle-test.yml`
+## 3. Facts to gather (ask only what the project does not answer)
 
-Start from `${CLAUDE_PLUGIN_ROOT}/templates/oracle-test.yml` and fill it only with facts:
-
-| Key | Source |
+| Value | Source |
 |---|---|
-| `project`, `report.title` | the repository name; ask the user only for the display title if they want another |
-| `github_repo` | `git remote get-url origin` (owner/repo); leave empty when there is no GitHub remote |
-| `timezone`, `utc_offset` | ask once; default `America/Sao_Paulo` and `-03:00` |
-| `harness.*` | the detect output |
-| `legacy.version`, `legacy.commit`, `legacy.snapshot` | the project's own records (migration docs, README); if they do not say, ask. Never guess a version |
-| `live.make_target` | the detect output; `live.command` stays empty when `make_contract` is true |
-| `live.local_allowed` | ask: may this machine call the real systems? Default false when the guide or the project rules forbid it |
-| `live.ci` | from `ci_workflows`: pick the one whose result is `oracle-diff-result.json`-like (the parity run, not latency); copy `file`, `ref`, `artifact_prefix`, `json_name`, and map `inputs` to `filter`, `three_way`, `fail_on_diff` and test-data names. Never map a name from `secret_inputs_never_use` |
-| `live.env_required` | the environment variable **names** the runner or the Makefile reads (`-h` text, Makefile comments). Never values |
-| `report.labels` | one short plain-Portuguese name per category in `categories` (e.g. `precision: "cálculo de valores"`); confirm with the user |
-| `guide`, `docs` | existing files that hold the project's domain rules and decisions; ask if none is obvious |
+| `--project`, `--title` | the repository name |
+| `--github-repo` | `git remote get-url origin` (owner/repo); leave out when there is no GitHub remote |
+| `--timezone`, `--utc-offset` | default `America/Sao_Paulo` and `-03:00`; ask only if the project shows another |
+| `--legacy-version`, `--legacy-commit`, `--legacy-snapshot` | the project's own records: migration docs, `MIGRATION.md`, `.claude/CLAUDE.md`, README, a sibling folder with the legacy source at that version (`git -C <folder> rev-parse --short HEAD` gives the commit). If two records disagree, show both and ask. Never guess a version |
+| `--env` (one per name) | environment variable **names** the runner or the Makefile reads (`-h` text, Makefile comments). Never values |
+| `--local-allowed`, `--local-reason` | the project rules (`.claude/CLAUDE.md`, the guide): may this machine call the real systems? Default: not allowed. The reason is one short line citing the rule |
+| `--ci-workflow` | from `ci_workflows`: the parity run (its JSON is the comparison result), not a latency run. Credential inputs are never used |
+| `--doc` (one per file) | existing files with the project's oracle decisions and plans (e.g. under `docs/oracle/`) |
+| `--label cat=text` | one short plain-Portuguese name per category in `categories`, e.g. `precision=cálculo de valores`. Read the scenarios of each category to name it |
 
-The config must never hold a secret, a token, a customer document number or an internal password.
+Show these values to the user in one short list and ask with AskUserQuestion: "Os dados estão certos?"
+("Sim, seguir (Recomendado)", "Corrigir"). Never put a secret, a token or a customer document in them.
 
-## 3. Report what is still missing
+## 4. Write `oracle-test.yml`
 
-- `make_contract: false`: the project's `make` target does not accept `ORACLE_JSON_FILE` and `ORACLE_ARGS`.
-  Show the user the snippet below as a **suggested change** for the project's own review. Do not edit the
-  Makefile unless the user asks. Until it lands, fill `live.command` with the direct `go run` line (same
-  flags as the Makefile, plus `--json-file {json_file}`, `--filter {filter}` and `{args}`). Then ask the
-  user to review that line.
+```bash
+sh "${CLAUDE_PLUGIN_ROOT}/scripts/run-py.sh" prepare_project.py config --detect "$det" \
+  --project <name> [--github-repo owner/repo] --legacy-version <vX.Y.Z> --legacy-commit <sha7> \
+  [--legacy-snapshot <path>] --env <NAME> ... [--local-allowed] [--local-reason "<regra>"] \
+  [--ci-workflow <file>] --doc <path> ... --label "<categoria>=<texto>" ...
+```
 
-  ```make
-  # Optional, read by the oracle-test plugin: JSON result file and extra runner flags.
-  $${ORACLE_JSON_FILE:+--json-file "$$ORACLE_JSON_FILE"} $$ORACLE_ARGS
+`skipped` means the file already exists: show the difference and ask before passing `--force`.
+
+## 5. Makefile contract
+
+```bash
+sh "${CLAUDE_PLUGIN_ROOT}/scripts/run-py.sh" prepare_project.py makefile [--target <live make target>]
+```
+
+It adds `ORACLE_JSON_FILE` (passed as `--json-file` only when set) and `ORACLE_ARGS` (extra runner flags) to
+the target. Without the two variables the command is the same as before. On `refused`, the Makefile has a
+shape the script does not know: show the note, leave the Makefile alone, and say that the config needs
+`live.command` (the direct `go run` line with `{filter}`, `{json_file}` and `{args}`) until a person adds
+the contract.
+
+## 6. Filter by endpoint
+
+```bash
+sh "${CLAUDE_PLUGIN_ROOT}/scripts/run-py.sh" prepare_project.py filter [--runner <runner>]
+go test -tags <build tags> -count=1 -run TestMatchesFilter <runner>/
+```
+
+It lets `--filter` take a comma-separated list and endpoint terms `"MÉTODO /caminho"` (with `{id}` for an
+id), keeps the old terms (id or category, by substring), updates the `-h` text and adds `filter_test.go`.
+It changes the code only when `matchesFilter` has the known shape; on `refused` nothing changed: say that
+the runner keeps its filter and the report filters by endpoint instead (oracle-runner 5.4). After a change,
+the test must pass and `gofmt -l <runner>` must not list the changed files; otherwise undo the step
+(`git checkout -- <files>`) and report it.
+
+## 7. Guide and history
+
+- **Guide** (`guide`, default `docs/oracle/ORACLE.md`), when it does not exist: start from
+  `${CLAUDE_PLUGIN_ROOT}/templates/PROJECT-GUIDE.md` and fill each section only with what the project
+  shows: the compared routes (`endpoints` of the detection, legacy and new path), the test data and its
+  variables (`vars` of the scenarios, the Makefile and workflow inputs), the comparison rules (masks,
+  `value_rules`, `known_diffs` with their decision), how the run happens (`live.ci`, `local_allowed` and its
+  rule), and where the decisions live (`--doc` files). Cite the file of each rule. Mark what you could not
+  confirm as `a confirmar`. Never copy a secret or a customer document.
+- **History**:
+
+  ```bash
+  sh "${CLAUDE_PLUGIN_ROOT}/scripts/run-py.sh" prepare_project.py history --path <report.history> \
+    [--import .claude/oracle-report/historico.jsonl]
   ```
-  (appended to the `go run` line of the target, plus `export ORACLE_JSON_FILE` and `export ORACLE_ARGS`
-  like the other target variables).
-- `state_dir_ignored: false`: suggest adding `report.state_dir` to `.gitignore`. The history file
-  (`report.history`) is meant to be committed. The state folder is not.
 
-Never commit, push or open a pull request without the user's explicit words.
+  Import only when the old local history exists. Otherwise it starts empty, and the first full run
+  enters it.
+
+## 8. Legacy version references
+
+Search the project for other versions of the legacy written as the current reference (e.g. `v1.2.3` in
+the Makefile header, workflow comments, the scenarios header, oracle plans):
+
+```bash
+git grep -nE "v[0-9]+\.[0-9]+\.[0-9]+" -- Makefile .github tests/oracle docs/oracle
+```
+
+Show the user each line that names an older version as the **current** reference and ask: "Trocar para
+`<legacy.version>`?" ("Sim, trocar estas (Recomendado)", "Não trocar"). Dated records (decisions of a past
+run, traces with an old commit) stay as they are.
+
+## 9. Check, commit and pull request
+
+1. Run the project's offline check (`harness.offline`) and say the real result.
+2. `git status` and `git diff --stat`: show what changed, one line per file, in plain words.
+3. Ask with AskUserQuestion: **"Abrir o PR com estas mudanças?"** ("Sim, commit, push e PR (Recomendado)",
+   "Não, deixar só na branch"). Do nothing below without "Sim".
+4. On "Sim": `git add` only the files of the steps above, commit in English
+   (`chore: prepare the project for the oracle-test plugin`), `git push -u origin <branch>`, and
+   `gh pr create` with a pt-BR body: a two-line summary and a checklist, one checked item per step result
+   (file, what changed, test result). Say what was not done and why (a `refused` step, a value `a confirmar`).
+5. Never merge the pull request. Give the user its link.

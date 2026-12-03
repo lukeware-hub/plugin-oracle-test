@@ -73,6 +73,13 @@ class SkillGuardsTest(unittest.TestCase):
                        "Never copy a secret", "never sends a"):
             self.assertIn(needle, text, needle)
 
+    def test_setup_guards(self):
+        text = (PLUGIN / "skills" / "oracle-setup" / "SKILL.md").read_text(encoding="utf-8")
+        for needle in ("**\"Abrir o PR com estas mudanças?\"**", "Do nothing below without \"Sim\"",
+                       "Never merge the pull request", "git status --porcelain", "Never guess a version",
+                       "Never values", "on `refused` nothing changed", "Dated records"):
+            self.assertIn(needle, text, needle)
+
     def test_no_project_specific_text_in_skills(self):
         for skill in (PLUGIN / "skills").glob("*/SKILL.md"):
             text = skill.read_text(encoding="utf-8")

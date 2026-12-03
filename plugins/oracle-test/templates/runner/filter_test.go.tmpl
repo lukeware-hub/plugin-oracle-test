@@ -1,0 +1,52 @@
+package main
+
+import (
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+)
+
+func filterScenario(id, category, method, legacyPath, newPath string) Scenario {
+	return Scenario{ID: id, Category: category, Method: method,
+		Legacy: ScenarioEndpoint{Path: legacyPath}, NewService: ScenarioEndpoint{Path: newPath}}
+}
+
+func TestMatchesFilter_IDAndCategorySubstring(t *testing.T) {
+	sc := filterScenario("precision-products-price-1", "precision", "POST",
+		"/api/products/{{product_id}}/quote", "/v1/api/products/{{product_id}}/quote")
+	assert.True(t, matchesFilter(sc, ""))
+	assert.True(t, matchesFilter(sc, "price"))
+	assert.True(t, matchesFilter(sc, "precision"))
+	assert.False(t, matchesFilter(sc, "negative"))
+}
+
+func TestMatchesFilter_CommaListIsOr(t *testing.T) {
+	sc := filterScenario("read-order-ok", "read", "GET", "/api/orders/{{order_id}}", "")
+	assert.True(t, matchesFilter(sc, "negative, read"))
+	assert.True(t, matchesFilter(sc, "x,,read-order"))
+	assert.False(t, matchesFilter(sc, "negative,precision"))
+	assert.False(t, matchesFilter(sc, " , "))
+}
+
+func TestMatchesFilter_Endpoint(t *testing.T) {
+	product := filterScenario("data-products-1", "precision", "POST",
+		"/api/products/12345/quote", "/v1/api/products/12345/quote")
+	multi := filterScenario("precision-products-multi-1", "precision", "POST",
+		"/api/products/{{product_id}}/quote-multi", "/v1/api/products/{{product_id}}/quote-multi")
+	read := filterScenario("read-order-ok", "read", "GET",
+		"/api/orders/{{order_id}}?x=1", "/v1/api/orders/{{order_id}}")
+	protocol := filterScenario("protocol-method-get", "contract", "GET",
+		"/api/orders/quote", "/v1/api/orders/quote")
+
+	term := "POST /api/products/{id}/quote"
+	assert.True(t, matchesFilter(product, term))
+	assert.False(t, matchesFilter(multi, term), "another endpoint: another last segment")
+	assert.False(t, matchesFilter(read, term), "another method")
+
+	assert.True(t, matchesFilter(multi, "post /api/products/{id}/quote-multi"), "method is case-insensitive")
+	assert.True(t, matchesFilter(read, "GET /api/orders/{id}"), "query string is ignored")
+	assert.False(t, matchesFilter(protocol, "GET /api/orders/{id}"),
+		"{id} matches a variable or an id, never a fixed route word")
+	assert.True(t, matchesFilter(product, "POST /v1/api/products/{id}/quote"), "the new service path also works")
+	assert.True(t, matchesFilter(read, "POST /api/products/{id}/quote, GET /api/orders/{id}"))
+}
