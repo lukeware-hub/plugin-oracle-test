@@ -39,6 +39,13 @@ class IsLiveTest(unittest.TestCase):
                     "make oracle-diff-report", "echo make && cat oracle-diff"):
             self.assertFalse(hook.is_live(cmd, "oracle-diff"), cmd)
 
+    def test_quoted_text_is_data(self):
+        for cmd in ('claude -p "prepara o projeto; nunca rode make oracle-diff" --disallowedTools "Bash(make oracle-diff:*)"',
+                    "echo 'go run ./cmd/oracle-capture'", 'git commit -m "make oracle-diff agora aceita ORACLE_ARGS"'):
+            self.assertFalse(hook.is_live(cmd, "oracle-diff"), cmd)
+        self.assertTrue(hook.is_live('ORACLE_FILTER="POST /a/{id}/b; GET /c" make oracle-diff', "oracle-diff"))
+        self.assertTrue(hook.is_live("make oracle-diff ORACLE_ARGS='--three-way'", "oracle-diff"))
+
     def test_custom_target(self):
         self.assertTrue(hook.is_live("make parity-live", "parity-live"))
 
@@ -87,7 +94,8 @@ class CiDispatchTest(unittest.TestCase):
 
     def test_other_dispatch_and_listing_are_silent(self):
         root = project("version: 1\nlive:\n  ci:\n    workflow: parity.yml\n")
-        for cmd in ("gh workflow run build.yml", "gh workflow run oracle-latency.yml", "gh run list --workflow parity.yml", "gh workflow run parity.yml -h"):
+        for cmd in ("gh workflow run build.yml", "gh workflow run oracle-latency.yml", "gh run list --workflow parity.yml", "gh workflow run parity.yml -h",
+                    'claude -p "teste parity.yml" --disallowedTools "Bash(gh workflow run:*)"'):
             self.assertIsNone(hook.message(event(cmd, root)), cmd)
 
 

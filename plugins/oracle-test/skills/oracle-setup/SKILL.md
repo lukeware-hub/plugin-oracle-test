@@ -47,7 +47,7 @@ Pass `--runner`, `--tags`, `--scenarios` or `--make-target` when the project use
 | `--github-repo` | `git remote get-url origin` (owner/repo); leave out when there is no GitHub remote |
 | `--timezone`, `--utc-offset` | default `America/Sao_Paulo` and `-03:00`; ask only if the project shows another |
 | `--legacy-version`, `--legacy-commit`, `--legacy-snapshot` | the project's own records: migration docs, `MIGRATION.md`, `.claude/CLAUDE.md`, README, a sibling folder with the legacy source at that version (`git -C <folder> rev-parse --short HEAD` gives the commit). If two records disagree, show both and ask. Never guess a version |
-| `--env` (one per name) | environment variable **names** the runner or the Makefile reads (`-h` text, Makefile comments). Never values |
+| `--env` (one per name) | environment variable **names** a live run cannot do without: the credentials of each side and an auth URL the runner has no default for (`-h` text, Makefile comments). When a side takes either a client pair or a token, list the client pair. Optional knobs (filter, fail-on-diff, allowed hosts, test ids) are not listed. Never values |
 | `--local-allowed`, `--local-reason` | the project rules (`.claude/CLAUDE.md`, the guide): may this machine call the real systems? Default: not allowed. The reason is one short line citing the rule |
 | `--ci-workflow` | from `ci_workflows`: the parity run (its JSON is the comparison result), not a latency run. Credential inputs are never used |
 | `--doc` (one per file) | existing files with the project's oracle decisions and plans (e.g. under `docs/oracle/`) |
