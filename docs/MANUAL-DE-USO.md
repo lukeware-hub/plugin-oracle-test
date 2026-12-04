@@ -80,6 +80,10 @@ comparar as respostas. As perguntas são:
 No fim, ele mostra o resumo e o comando, sem segredo nenhum, e pergunta **"Disparar agora?"**. Nada roda sem
 essa resposta. No GitHub, ele nunca preenche campos de credencial: o workflow usa os segredos do repositório.
 
+Se o workflow do projeto roda em lotes (um job por lote, para caber no tempo limite do GitHub), o Claude
+avisa que a rodada tem vários jobs e demora mais no total. O resultado chega igual, num relatório só. Se
+algum lote falhar sem relatório, ele diz quais faltam e que o report é parcial.
+
 ## O que você recebe depois da rodada
 
 1. **Resumo no chat**, em quatro frases: o que rodou, o resultado, o que significa e o próximo passo.
