@@ -162,6 +162,14 @@ options "Disparar", "Ajustar" (back to 5.1) and "Cancelar". Run only on "Dispara
    Check that it was created after the dispatch. Tell the user the link.
 3. Wait in the background (`gh run watch <id> --exit-status`) and say that you are waiting. A failed job
    still produces the report when the result file exists.
+   - Batched workflows: some projects split the live run into batches to fit the job time limit: a first job
+     lists the batches, one job per batch (each with its own login and time limit, a few at the same time),
+     then a final job joins the batch reports into one. Tell the user the run has several jobs and takes
+     longer in total than one batch. `gh run watch` follows the whole run; the artifact of 4 comes from the
+     final job, with the same name and format.
+   - A batch job that failed or timed out leaves no batch report: the final job joins what arrived and fails
+     with "relatório incompleto: X de N lote(s)". Say which batches are missing (`gh run view <id>` lists the
+     jobs) and that the report is partial. Never present a partial report as the full round.
 4. `dir="$(mktemp -d)"; gh run download <id> -n <live.ci.artifact_prefix><id> -D "$dir"`. The result is
    `$dir/<live.ci.json_name>`. Then run `report-whatsapp` with it, `--link <run url>`, the WhatsApp
    answer of 5.1 and, for the fallback of 5.4, the `--endpoint` and `--scenarios` arguments.

@@ -210,18 +210,25 @@ sequenceDiagram
     G->>W: inicia na branch principal
     W->>W: lê os segredos do repositório
     W->>R: go run -tags oracle ./cmd/oracle-capture
-    loop cada cenário
+    loop cada cenário (ou cada lote, num job próprio)
         R->>A: pedido (e de novo, se pediu repetição)
         R->>N: o mesmo pedido
         R->>R: compara status, headers e corpo
     end
     R->>W: resultado JSON + resumo
-    W->>G: artefato com o JSON
+    W->>G: artefato com o JSON (com lotes: o job final junta os relatórios antes)
     C->>G: gh run watch, depois gh run download
     C->>C: report_whatsapp.py (todos os números)
     C->>P: resumo em 4 frases + texto do grupo
     P->>P: cola no grupo, se quiser
 ```
+
+**Rodada em lotes.** Um projeto pode dividir a rodada em lotes para caber no tempo limite de cada job do
+GitHub: um job conta os testes e divide em lotes, cada lote roda num job próprio (com login próprio no
+começo e o seu tempo limite, alguns ao mesmo tempo), e um job final junta os relatórios num só. O artefato
+final tem o mesmo nome e o mesmo formato, então o plugin e o report não mudam. A rodada inteira demora mais
+que um lote. Se um lote falhar sem relatório, o job final junta os que chegaram e falha avisando quantos
+chegaram; o Claude diz quais lotes faltam e que o report é parcial.
 
 Numa máquina onde o projeto permite rodada local, o caminho é o mesmo, mas o Claude chama o alvo do make
 com `ORACLE_JSON_FILE` apontando para a pasta temporária do sistema (o JSON tem valores de resposta e nunca

@@ -2,6 +2,14 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões: [SemVer](https://semver.org/lang/pt-BR/).
 
+## [2.3.3] - 2026-12-04
+
+### Documentação
+- `oracle-runner`, README e manual de uso explicam a rodada em lotes pelo GitHub: um job lista os lotes, um
+  job por lote (login próprio e tempo limite próprio) e um job final que junta os relatórios no mesmo
+  artefato. A rodada demora mais no total; um lote sem relatório deixa o report parcial, e o Claude diz
+  quais lotes faltam. Nenhuma mudança de código: o artefato final mantém nome e formato.
+
 ## [2.3.2] - 2026-12-03
 
 ### Documentação
