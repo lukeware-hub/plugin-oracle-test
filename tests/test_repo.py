@@ -41,7 +41,7 @@ class ManifestTest(unittest.TestCase):
         market = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
         plugin = json.loads((PLUGIN / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
         first = re.search(r"^## \[(\d+\.\d+\.\d+)\]", (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), re.M)
-        self.assertEqual(market["name"], "luke-oracle")
+        self.assertEqual(market["name"], "plugin-oracle-test")
         self.assertEqual(market["plugins"][0]["version"], plugin["version"])
         self.assertEqual(plugin["version"], first.group(1))
 

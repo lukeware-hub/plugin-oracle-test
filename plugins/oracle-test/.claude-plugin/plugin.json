@@ -1,6 +1,6 @@
 {
-  "name": "oracle-test",
-  "version": "2.3.3",
+  "name": "plugin-oracle-test",
+  "version": "2.4.0",
   "description": "Monta, roda e relata o teste oráculo (antigo x novo) em qualquer projeto com o harness oracle-capture, com report simples para o grupo.",
   "author": {
     "name": "lukeware-hub",
@@ -8,5 +8,10 @@
   },
   "repository": "https://github.com/lukeware-hub/plugin-oracle-test",
   "license": "MIT",
-  "keywords": ["oracle-test", "parity", "migration", "legacy"]
+  "keywords": [
+    "oracle-test",
+    "parity",
+    "migration",
+    "legacy"
+  ]
 }

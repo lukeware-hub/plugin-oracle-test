@@ -1,319 +1,441 @@
 # plugin-oracle-test
 
-> **Pré-requisito:** o projeto precisa ter o harness do teste oráculo: o runner em Go `cmd/oracle-capture`
-> (com `--filter`, `--json-file` e `--summary-file`) e os cenários em YAML. O plugin não traz esse código.
-> Ele monta, roda e relata o teste usando o harness do próprio projeto.
+English | [Português](README.pt-BR.md)
 
-Plugin do Claude Code para o **teste oráculo**. O teste manda os mesmos pedidos ao sistema antigo e ao
-sistema novo que vai substituí-lo e compara as respostas. Se o novo responde igual, ele já faz o mesmo
-que o antigo. O sistema antigo é a referência (o "oráculo"): ninguém escreve a resposta esperada à mão.
+A Claude Code plugin for the **oracle test**. The test sends the same requests to the old system and to the new
+system that will replace it, and compares the answers. If the new one answers the same, it already does what the
+old one does. The old system is the reference (the "oracle"): nobody writes the expected answer by hand.
 
-Ele funciona em qualquer projeto com o harness. Tudo o que é do projeto (URLs, versão do sistema
-antigo, categorias, nomes simples para o report) fica num arquivo `oracle-test.yml` na raiz do próprio
-projeto.
+> **Prerequisite:** the project must have the oracle test harness: the Go runner `cmd/oracle-capture` (with
+> `--filter`, `--json-file` and `--summary-file`) and the scenarios in YAML. The plugin does not bring this code.
+> It builds, runs and reports the test using the project's own harness.
 
-## O que vem no plugin
+## Contents
 
-| Skill | Para que serve |
-|---|---|
-| `/oracle-test:oracle-setup` | Prepara o projeto inteiro: `oracle-test.yml`, guia, histórico, contrato do Makefile, filtro por endpoint, versão do sistema antigo e, com o seu OK, o PR |
-| `/oracle-test:oracle-runner` | Monta cenários, roda a checagem offline e a rodada viva, e classifica as diferenças |
-| `/oracle-test:report-whatsapp` | Gera um resumo curto no chat e um report simples para colar no grupo |
+- [How it works](#how-it-works)
+- [Requirements](#requirements)
+- [Install](#install)
+- [Use it](#use-it)
+- [What is in the plugin](#what-is-in-the-plugin)
+- [Architecture](#architecture)
+- [Documentation](#documentation)
+- [Update and uninstall](#update-and-uninstall)
+- [Renamed from oracle-test](#renamed-from-oracle-test)
+- [Limits](#limits)
+- [Privacy and safety](#privacy-and-safety)
+- [Develop and test](#develop-and-test)
+- [License](#license)
 
-Um lembrete automático (hook) pede o report depois de cada rodada viva.
+## How it works
 
-## Instalar
+1. **Prepare.** `oracle-setup` makes the project ready: it writes `oracle-test.yml` at the root, the guide, the
+   history, the Makefile contract and the endpoint filter.
+2. **Ask and run.** `oracle-runner` asks the questions, and only after the answer **"Disparar"** (fire) does it run
+   the offline check or the live round, through GitHub or (if the project allows it) on this machine.
+3. **Report.** `report-whatsapp` makes a short summary in the chat and a plain text to paste in the group. An
+   automatic reminder (hook) asks for the report after each live round.
 
-```bash
-claude plugin marketplace add lukeware-hub/plugin-oracle-test
-claude plugin install oracle-test@luke-oracle
+It works in any project that has the harness. Everything that belongs to the project (URLs, old system version,
+categories, plain names for the report) lives in a file `oracle-test.yml` at the root of the project itself.
+
+The skills talk to the user in Brazilian Portuguese (pt-BR).
+
+## Requirements
+
+| need | why |
+|------|-----|
+| [Claude Code](https://claude.com/claude-code) | the plugin runs inside it |
+| Go | runs the project's `oracle-capture` harness |
+| Python 3.10 or newer | the plugin's scripts |
+| Git (on Windows, Git Bash, which comes with Git for Windows) | branch, commit and PR |
+| The oracle test harness in the project | the plugin does not bring this code |
+
+## Install
+
+**Option A: inside Claude Code** (type these in the chat box):
+
+```
+/plugin marketplace add lukeware-hub/plugin-oracle-test
+/plugin install plugin-oracle-test@plugin-oracle-test
 ```
 
-Depois, dentro do projeto, peça: "prepara o projeto para o oracle".
+**Option B: from a terminal:**
 
-Precisa de: Claude Code, Go, Python 3.10 ou mais novo e Git. No Windows, o Git Bash, que já vem com o
-Git for Windows.
+```
+claude plugin marketplace add lukeware-hub/plugin-oracle-test
+claude plugin install plugin-oracle-test@plugin-oracle-test
+```
 
-## Arquitetura
+**Option C: ask Claude.** Say: "install the plugin-oracle-test plugin from the lukeware-hub/plugin-oracle-test
+marketplace". Claude runs the commands of option B.
 
-Os diagramas abaixo mostram como o plugin funciona, do código publicado até o relatório no grupo. Eles
-usam [Mermaid](https://github.com/mermaid-js/mermaid), que o GitHub desenha direto nesta página.
+Then **start a new Claude Code session** (or run `/reload-plugins`) so the plugin is loaded. Check it with
+`claude plugin list`: you should see `plugin-oracle-test@plugin-oracle-test`, status enabled.
 
-### 1. Visão geral: o que mora onde
+This repository is a marketplace with one plugin, which lives in the folder `plugins/oracle-test`.
 
-O plugin é genérico: ele não guarda nada de projeto. Tudo o que é do projeto fica no próprio projeto, e o
-teste de verdade (runner, comparador e cenários) é código do projeto.
+## Use it
+
+Inside the project, ask: "prepara o projeto para o oracle". Then, for example:
+
+| you ask | what happens |
+|---------|--------------|
+| "prepara o projeto para o oracle" | `oracle-setup` prepares the project on a new branch and, with your OK, opens the PR |
+| "roda a checagem offline do oracle" | checks the scenarios with no network |
+| "roda o oracle só dos testes de cálculo" | a live round of that group only, after the questions and the "Disparar" |
+| "roda a rodada completa do oracle" | a full live round, after the questions and the "Disparar" |
+| "gera o report do oracle" | a short summary in the chat and a text for the group (the reminder asks for it by itself) |
+
+## What is in the plugin
+
+| skill | what it is for |
+|-------|----------------|
+| `/plugin-oracle-test:oracle-setup` | Prepares the whole project: `oracle-test.yml`, guide, history, Makefile contract, endpoint filter, old system version and, with your OK, the PR |
+| `/plugin-oracle-test:oracle-runner` | Builds scenarios, runs the offline check and the live round, and classifies the differences |
+| `/plugin-oracle-test:report-whatsapp` | Makes a short summary in the chat and a plain report to paste in the group |
+
+An automatic reminder (hook) asks for the report after each live round.
+
+## Architecture
+
+The diagrams below show how the plugin works, from the published code to the report in the group. They use
+[Mermaid](https://github.com/mermaid-js/mermaid), which GitHub draws right on this page. The labels are in
+Portuguese, the language of the plugin's users.
+
+### 1. Overview: what lives where
+
+The plugin is generic: it keeps nothing of any project. Everything that belongs to the project stays in the
+project, and the real test (runner, comparator and scenarios) is project code.
 
 ```mermaid
 flowchart TB
-    subgraph REPO["Este repositório (público): marketplace luke-oracle"]
+    subgraph REPO["This repository (public): marketplace plugin-oracle-test"]
         direction LR
-        SETUP["skill oracle-setup<br/>prepara o projeto"]
-        RUNNER["skill oracle-runner<br/>perguntas e rodada"]
-        REPORT["skill report-whatsapp<br/>resumo e texto do grupo"]
-        HOOK["hook<br/>lembrete depois da rodada"]
-        SCRIPTS["scripts Python + templates"]
+        SETUP["skill oracle-setup<br/>prepares the project"]
+        RUNNER["skill oracle-runner<br/>questions and round"]
+        REPORT["skill report-whatsapp<br/>summary and group text"]
+        HOOK["hook<br/>reminder after the round"]
+        SCRIPTS["Python scripts + templates"]
     end
 
-    CC["Claude Code<br/>na máquina de quem usa"]
+    CC["Claude Code<br/>on the user's machine"]
 
-    subgraph PROJ["Projeto (qualquer um com o harness)"]
+    subgraph PROJ["Project (any one with the harness)"]
         direction LR
-        CFG["oracle-test.yml<br/>ficha do projeto"]
-        GUIDE["docs/oracle/ORACLE.md<br/>guia + historico.jsonl"]
-        HARNESS["harness em Go<br/>cmd/oracle-capture + cenários<br/>+ alvo do Makefile"]
-        WF["workflow do GitHub<br/>com os segredos"]
+        CFG["oracle-test.yml<br/>project card"]
+        GUIDE["docs/oracle/ORACLE.md<br/>guide + historico.jsonl"]
+        HARNESS["Go harness<br/>cmd/oracle-capture + scenarios<br/>+ Makefile target"]
+        WF["GitHub workflow<br/>with the secrets"]
     end
 
-    OLD[("Sistema antigo<br/>o oráculo")]
-    NEW[("Sistema novo")]
+    OLD[("Old system<br/>the oracle")]
+    NEW[("New system")]
 
     REPO ==>|claude plugin install| CC
-    HOOK -.->|lembra| CC
-    CC -->|"1. oracle-setup escreve"| PROJ
-    CC -->|"2. oracle-runner lê a ficha e dispara"| WF
+    HOOK -.->|reminds| CC
+    CC -->|"1. oracle-setup writes"| PROJ
+    CC -->|"2. oracle-runner reads the card and fires"| WF
     WF --> HARNESS
-    HARNESS -->|mesmo pedido| OLD
-    HARNESS -->|mesmo pedido| NEW
-    HARNESS -->|"3. resultado JSON"| CC
-    CC -->|"4. report-whatsapp grava a rodada"| GUIDE
+    HARNESS -->|same request| OLD
+    HARNESS -->|same request| NEW
+    HARNESS -->|"3. JSON result"| CC
+    CC -->|"4. report-whatsapp records the round"| GUIDE
 ```
 
-### 2. Pipeline deste repositório: do código à instalação
+### 2. Pipeline of this repository: from code to install
 
-Toda mudança passa por PR, pela CI em três sistemas e duas versões de Python, e só então vira versão
-publicada. A instalação lê a versão do `marketplace.json`.
+Every change goes through a PR, through the CI on three systems and two Python versions, and only then becomes a
+published version. The install reads the version from `marketplace.json`.
 
 ```mermaid
 flowchart LR
-    BR["branch + commit"] --> PR["Pull request<br/>com checklist"]
+    BR["branch + commit"] --> PR["Pull request<br/>with checklist"]
     PR --> CI{"CI (ci.yml)"}
-    CI --> T["testes unitários<br/>Ubuntu, Windows, macOS<br/>x Python 3.10 e 3.13"]
-    CI --> V["claude plugin validate<br/>marketplace e plugin"]
-    T --> SCAN["varredura de dados privados<br/>regras genéricas + lista secreta DENYLIST"]
-    SCAN & V --> OK{"tudo verde?"}
-    OK -- não --> BR
-    OK -- sim --> MERGE["merge na main"]
-    MERGE --> TAG["tag vX.Y.Z<br/>+ release com o CHANGELOG"]
-    TAG --> UPD["claude plugin marketplace update luke-oracle<br/>claude plugin update oracle-test@luke-oracle"]
-    UPD --> RELOAD["/reload-plugins<br/>na sessão aberta"]
+    CI --> T["unit tests<br/>Ubuntu, Windows, macOS<br/>x Python 3.10 and 3.13"]
+    CI --> V["claude plugin validate<br/>marketplace and plugin"]
+    T --> SCAN["private data scan<br/>generic rules + secret list DENYLIST"]
+    SCAN & V --> OK{"all green?"}
+    OK -- no --> BR
+    OK -- yes --> MERGE["merge to main"]
+    MERGE --> TAG["tag vX.Y.Z<br/>+ release with the CHANGELOG"]
+    TAG --> UPD["claude plugin marketplace update plugin-oracle-test<br/>claude plugin update plugin-oracle-test@plugin-oracle-test"]
+    UPD --> RELOAD["/reload-plugins<br/>in the open session"]
 ```
 
-A versão em `plugin.json` e em `marketplace.json` precisa ser igual à primeira entrada do `CHANGELOG.md`:
-um teste falha se não for.
+The version in `plugin.json` and in `marketplace.json` must equal the first entry of `CHANGELOG.md`: a test fails
+if it does not.
 
-### 3. Preparar um projeto (`/oracle-test:oracle-setup`)
+### 3. Prepare a project (`/plugin-oracle-test:oracle-setup`)
 
-Cada passo de script pode rodar de novo sem estragar nada: o que já está feito fica como está, a quebra de
-linha de cada arquivo (LF ou CRLF) é mantida, e um formato desconhecido é recusado sem mexer no arquivo.
+Each script step can run again without breaking anything: what is already done stays as it is, the line ending of
+each file (LF or CRLF) is kept, and an unknown format is refused without touching the file.
 
 ```mermaid
 flowchart TD
-    A(["Pedido: prepara o projeto para o oracle"]) --> B{"git status limpo?"}
-    B -- não --> B1["para e pergunta o que fazer<br/>com as mudanças"]
-    B -- sim --> C["branch nova a partir da<br/>principal atualizada"]
-    C --> D["detect_harness.py<br/>flags pelo go run -h real, grupos de testes,<br/>endpoints, contrato do make, workflows"]
-    D --> E{"contrato mínimo?<br/>--filter, --json-file, --summary-file"}
-    E -- não --> E1["lista o que falta e para"]
-    E -- sim --> F["junta os dados do projeto<br/>nome, versão do sistema antigo, variáveis,<br/>regra de rodada local, workflow, nomes dos grupos"]
-    F --> Q1[/"Os dados estão certos?"/]
-    Q1 -- Corrigir --> F
-    Q1 -- Sim --> G["prepare_project.py config<br/>escreve oracle-test.yml"]
-    G --> H["prepare_project.py makefile<br/>ORACLE_JSON_FILE e ORACLE_ARGS no alvo"]
-    H --> I["prepare_project.py filter<br/>filtro por lista de endpoints + teste"]
-    I --> I1{"teste do filtro passa<br/>e gofmt limpo?"}
-    I1 -- não --> I2["desfaz o passo e avisa"]
-    I1 -- sim --> J["guia do projeto a partir do modelo<br/>+ prepare_project.py history"]
+    A(["Request: prepara o projeto para o oracle"]) --> B{"git status clean?"}
+    B -- no --> B1["stops and asks what to do<br/>with the changes"]
+    B -- yes --> C["new branch from the<br/>updated main branch"]
+    C --> D["detect_harness.py<br/>flags from the real go run -h, test groups,<br/>endpoints, make contract, workflows"]
+    D --> E{"minimum contract?<br/>--filter, --json-file, --summary-file"}
+    E -- no --> E1["lists what is missing and stops"]
+    E -- yes --> F["gathers the project data<br/>name, old system version, variables,<br/>local round rule, workflow, group names"]
+    F --> Q1[/"Is the data right?"/]
+    Q1 -- Fix --> F
+    Q1 -- Yes --> G["prepare_project.py config<br/>writes oracle-test.yml"]
+    G --> H["prepare_project.py makefile<br/>ORACLE_JSON_FILE and ORACLE_ARGS in the target"]
+    H --> I["prepare_project.py filter<br/>filter by endpoint list + test"]
+    I --> I1{"filter test passes<br/>and gofmt clean?"}
+    I1 -- no --> I2["undoes the step and warns"]
+    I1 -- yes --> J["project guide from the template<br/>+ prepare_project.py history"]
     I2 --> J
-    J --> K["procura versões antigas<br/>do sistema antigo citadas como atuais"]
-    K --> Q2[/"Trocar para a versão atual?"/]
-    Q2 --> L["checagem offline do projeto<br/>(sem rede)"]
-    L --> Q3[/"Abrir o PR com estas mudanças?"/]
-    Q3 -- Não --> M1(["fica só na branch"])
-    Q3 -- Sim --> M["commit + push + PR com checklist"]
-    M --> M2(["link do PR para a pessoa<br/>o merge é dela"])
+    J --> K["looks for old versions<br/>of the old system cited as current"]
+    K --> Q2[/"Switch to the current version?"/]
+    Q2 --> L["offline check of the project<br/>(no network)"]
+    L --> Q3[/"Open the PR with these changes?"/]
+    Q3 -- No --> M1(["stays on the branch only"])
+    Q3 -- Yes --> M["commit + push + PR with checklist"]
+    M --> M2(["PR link for the person<br/>the merge is theirs"])
 ```
 
-O que cada passo escreve no projeto:
+What each step writes in the project:
 
-| Passo | Arquivo | O que muda |
-|---|---|---|
-| `config` | `oracle-test.yml` | a ficha: harness, versão do sistema antigo, alvo do make, nomes das variáveis obrigatórias, rodada local permitida ou não, workflow do GitHub, guia, documentos, nomes simples dos grupos |
-| `makefile` | `Makefile` | o alvo da rodada viva aceita `ORACLE_JSON_FILE` (vira `--json-file`) e `ORACLE_ARGS` (flags extras); sem elas, o comando é o mesmo de antes |
-| `filter` | `cmd/oracle-capture/*.go` | `--filter` aceita lista separada por vírgula e `"MÉTODO /caminho"` com `{id}`; texto do `-h` e `filter_test.go` |
-| guia | `docs/oracle/ORACLE.md` | rotas, dados de teste, regras de comparação, restrições, com a fonte de cada regra |
-| `history` | `docs/oracle/historico.jsonl` | vazio ou importado do histórico antigo |
+| step | file | what changes |
+|------|------|--------------|
+| `config` | `oracle-test.yml` | the card: harness, old system version, make target, names of the required variables, local round allowed or not, GitHub workflow, guide, documents, plain names of the groups |
+| `makefile` | `Makefile` | the live round target accepts `ORACLE_JSON_FILE` (becomes `--json-file`) and `ORACLE_ARGS` (extra flags); without them, the command is the same as before |
+| `filter` | `cmd/oracle-capture/*.go` | `--filter` accepts a comma-separated list and `"METHOD /path"` with `{id}`; the `-h` text and `filter_test.go` |
+| guide | `docs/oracle/ORACLE.md` | routes, test data, comparison rules, restrictions, with the source of each rule |
+| `history` | `docs/oracle/historico.jsonl` | empty or imported from the old history |
 
-### 4. Antes da rodada: as perguntas (`/oracle-test:oracle-runner`)
+### 4. Before the round: the questions (`/plugin-oracle-test:oracle-runner`)
 
-Nada roda sem a entrevista e sem a resposta final **"Disparar"**, mesmo que o pedido tenha sido "roda".
-Cada pergunta diz por que importa, e a opção recomendada vem primeiro.
+Nothing runs without the interview and the final answer **"Disparar"**, even if the request was "run". Each
+question says why it matters, and the recommended option comes first.
 
 ```mermaid
 flowchart TD
-    S(["Pedido: roda o oracle"]) --> P0["junta em silêncio: ficha, guia, detecção,<br/>última rodada completa, hora local,<br/>credenciais (só os nomes)"]
+    S(["Request: roda o oracle"]) --> P0["gathers silently: card, guide, detection,<br/>last full round, local time,<br/>credentials (names only)"]
     P0 --> R1
 
-    subgraph R1["1ª rodada de perguntas"]
+    subgraph R1["1st round of questions"]
         direction TB
-        Q1[/"Onde rodar?<br/>GitHub ou esta máquina (se o projeto permitir)"/]
-        Q2[/"De onde vêm os testes?<br/>cenários, roteiro, lista de endpoints, massa de dados"/]
-        Q3[/"Quais endpoints testar?<br/>todos ou alguns, com o número de testes"/]
-        Q4[/"Enviar o resultado por WhatsApp?"/]
+        Q1[/"Where to run?<br/>GitHub or this machine (if the project allows)"/]
+        Q2[/"Where do the tests come from?<br/>scenarios, script, endpoint list, test data"/]
+        Q3[/"Which endpoints to test?<br/>all or some, with the number of tests"/]
+        Q4[/"Send the result by WhatsApp?"/]
     end
 
-    R1 --> W{"escolheu roteiro,<br/>lista ou massa?"}
-    W -- sim --> R2[/"Onde eles estão?<br/>arquivo do repositório ou link"/]
-    R2 --> R2a["lê só a estrutura e os ids<br/>nunca segredo nem dado pessoal<br/>teste novo só com OK"]
-    W -- não --> R3
+    R1 --> W{"chose script,<br/>list or data?"}
+    W -- yes --> R2[/"Where are they?<br/>repository file or link"/]
+    R2 --> R2a["reads only the structure and ids<br/>never a secret or personal data<br/>a new test only with OK"]
+    W -- no --> R3
     R2a --> R3
 
-    subgraph R3["2ª rodada (só o que importa)"]
+    subgraph R3["2nd round (only what matters)"]
         direction TB
-        Q5[/"Repetir cada pedido duas vezes<br/>no sistema antigo?"/]
-        Q6[/"A versão do sistema antigo<br/>no ambiente de teste é a da ficha?"/]
-        Q7[/"Dados de teste: padrão ou outro id?"/]
-        Q8[/"Marcar como falha se houver diferença?"/]
+        Q5[/"Repeat each request twice<br/>on the old system?"/]
+        Q6[/"Is the old system version<br/>in the test environment the one on the card?"/]
+        Q7[/"Test data: default or another id?"/]
+        Q8[/"Mark as failure if there is a difference?"/]
     end
 
-    R3 --> F{"filtro"}
-    F -- todos --> F0["sem filtro"]
-    F -- "alguns, runner filtra por endpoint" --> F1["--filter com os endpoints<br/>separados por vírgula"]
-    F -- "alguns, runner não filtra" --> F2["roda tudo; o report guarda<br/>só os endpoints escolhidos"]
-    F0 & F1 & F2 --> C[/"Resumo + comando sem segredo<br/>Disparar agora?"/]
-    C -- Ajustar --> R1
-    C -- Cancelar --> X(["nada roda"])
-    C -- Disparar --> RUN(["rodada viva"])
+    R3 --> F{"filter"}
+    F -- all --> F0["no filter"]
+    F -- "some, runner filters by endpoint" --> F1["--filter with the endpoints<br/>separated by commas"]
+    F -- "some, runner does not filter" --> F2["runs everything; the report keeps<br/>only the chosen endpoints"]
+    F0 & F1 & F2 --> C[/"Summary + command without secrets<br/>Fire now?"/]
+    C -- Adjust --> R1
+    C -- Cancel --> X(["nothing runs"])
+    C -- Fire --> RUN(["live round"])
 ```
 
-### 5. A rodada pelo GitHub, passo a passo
+### 5. The round through GitHub, step by step
 
-As credenciais ficam só nos segredos do repositório. O plugin nunca preenche um campo de credencial do
-workflow e nunca mostra um valor.
+Credentials stay only in the repository secrets. The plugin never fills in a credential field of the workflow and
+never shows a value.
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor P as Pessoa
+    actor P as Person
     participant C as Claude Code + plugin
     participant G as GitHub (gh)
-    participant W as Workflow da rodada
-    participant R as Runner (harness do projeto)
-    participant A as Sistema antigo
-    participant N as Sistema novo
+    participant W as Round workflow
+    participant R as Runner (project harness)
+    participant A as Old system
+    participant N as New system
 
     P->>C: "roda o oracle"
-    C->>P: perguntas + resumo + "Disparar agora?"
+    C->>P: questions + summary + "Disparar agora?"
     P->>C: Disparar
-    C->>G: gh workflow run (filtro, repetição, falha na diferença, ids de teste)
-    Note over C: hook: lembra de acompanhar e fazer o report
-    G->>W: inicia na branch principal
-    W->>W: lê os segredos do repositório
+    C->>G: gh workflow run (filter, repeat, fail on difference, test ids)
+    Note over C: hook: reminds to follow along and make the report
+    G->>W: starts on the main branch
+    W->>W: reads the repository secrets
     W->>R: go run -tags oracle ./cmd/oracle-capture
-    loop cada cenário (ou cada lote, num job próprio)
-        R->>A: pedido (e de novo, se pediu repetição)
-        R->>N: o mesmo pedido
-        R->>R: compara status, headers e corpo
+    loop each scenario (or each batch, in its own job)
+        R->>A: request (and again, if repeat was asked)
+        R->>N: the same request
+        R->>R: compares status, headers and body
     end
-    R->>W: resultado JSON + resumo
-    W->>G: artefato com o JSON (com lotes: o job final junta os relatórios antes)
-    C->>G: gh run watch, depois gh run download
-    C->>C: report_whatsapp.py (todos os números)
-    C->>P: resumo em 4 frases + texto do grupo
-    P->>P: cola no grupo, se quiser
+    R->>W: JSON result + summary
+    W->>G: artifact with the JSON (with batches: the final job merges the reports first)
+    C->>G: gh run watch, then gh run download
+    C->>C: report_whatsapp.py (all the numbers)
+    C->>P: summary in 4 sentences + group text
+    P->>P: pastes in the group, if wanted
 ```
 
-**Rodada em lotes.** Um projeto pode dividir a rodada em lotes para caber no tempo limite de cada job do
-GitHub: um job conta os testes e divide em lotes, cada lote roda num job próprio (com login próprio no
-começo e o seu tempo limite, alguns ao mesmo tempo), e um job final junta os relatórios num só. O artefato
-final tem o mesmo nome e o mesmo formato, então o plugin e o report não mudam. A rodada inteira demora mais
-que um lote. Se um lote falhar sem relatório, o job final junta os que chegaram e falha avisando quantos
-chegaram; o Claude diz quais lotes faltam e que o report é parcial.
+**Round in batches.** A project can split the round into batches to fit the time limit of each GitHub job: one job
+counts the tests and splits them into batches, each batch runs in its own job (with its own login at the start and
+its own time limit, some at the same time), and a final job merges the reports into one. The final artifact has the
+same name and the same format, so the plugin and the report do not change. The whole round takes longer than one
+batch. If a batch fails without a report, the final job merges the ones that arrived and fails saying how many
+arrived; Claude says which batches are missing and that the report is partial.
 
-Numa máquina onde o projeto permite rodada local, o caminho é o mesmo, mas o Claude chama o alvo do make
-com `ORACLE_JSON_FILE` apontando para a pasta temporária do sistema (o JSON tem valores de resposta e nunca
-fica no projeto), depois de conferir que as variáveis de credencial existem.
+On a machine where the project allows a local round, the path is the same, but Claude calls the make target with
+`ORACLE_JSON_FILE` pointing to the system temporary folder (the JSON has response values and never stays in the
+project), after checking that the credential variables exist.
 
-### 6. Depois da rodada: o report
+### 6. After the round: the report
 
 ```mermaid
 flowchart LR
-    J["JSON da rodada<br/>(artefato ou pasta temporária)"] --> N["notas em linguagem simples<br/>para o que ainda difere<br/>(escritas pelo Claude)"]
+    J["round JSON<br/>(artifact or temporary folder)"] --> N["plain-language notes<br/>for what still differs<br/>(written by Claude)"]
     J --> S["report_whatsapp.py"]
     N --> S
     H[("historico.jsonl")] --> S
-    S --> CHK{"termo técnico<br/>no texto?"}
-    CHK -- sim --> N
-    CHK -- não --> T["texto do grupo<br/>até 20 linhas"]
-    S -->|"rodada completa: acrescenta uma linha"| H
-    T --> Q[/"Enviar o resultado por WhatsApp?"/]
-    Q -- Sim --> CB["copy_clipboard.py<br/>copia; a pessoa cola no grupo"]
-    Q -- Não --> CHAT["só o resumo no chat"]
+    S --> CHK{"technical term<br/>in the text?"}
+    CHK -- yes --> N
+    CHK -- no --> T["group text<br/>up to 20 lines"]
+    S -->|"full round: adds a line"| H
+    T --> Q[/"Send the result by WhatsApp?"/]
+    Q -- Yes --> CB["copy_clipboard.py<br/>copies; the person pastes in the group"]
+    Q -- No --> CHAT["only the summary in the chat"]
 ```
 
-- Todos os números vêm do script; ninguém digita um número à mão.
-- Rodada com filtro é parcial: ela aparece como parcial e não entra no "comparado com a última vez".
-- O plugin nunca envia mensagem: ele monta o texto e, se a pessoa quiser, copia.
+- All numbers come from the script; nobody types a number by hand.
+- A round with a filter is partial: it shows as partial and does not count in "compared with last time".
+- The plugin never sends a message: it builds the text and, if the person wants, copies it.
 
-### 7. O lembrete automático (hook)
+### 7. The automatic reminder (hook)
 
 ```mermaid
 flowchart TD
-    E(["comando Bash terminou"]) --> F{"tem oracle-test.yml<br/>nesta pasta ou acima,<br/>até a raiz do git?"}
-    F -- não --> Z(["silêncio"])
-    F -- sim --> O{"report_reminder: false?"}
-    O -- sim --> Z
-    O -- não --> Q["ignora texto entre aspas<br/>e olha cada comando encadeado"]
-    Q --> D{"dispara o workflow<br/>da rodada?"}
-    D -- sim --> CI["lembrete: acompanhar,<br/>baixar o resultado e fazer o report"]
-    D -- não --> L{"make do alvo da rodada<br/>ou go run do runner,<br/>sem -h / -n?"}
-    L -- não --> Z
-    L -- "sim, em segundo plano" --> LATER["lembrete: report quando terminar"]
-    L -- sim --> NOW["lembrete: report agora"]
+    E(["Bash command finished"]) --> F{"is there an oracle-test.yml<br/>in this folder or above,<br/>up to the git root?"}
+    F -- no --> Z(["silence"])
+    F -- yes --> O{"report_reminder: false?"}
+    O -- yes --> Z
+    O -- no --> Q["ignores text between quotes<br/>and looks at each chained command"]
+    Q --> D{"fires the round<br/>workflow?"}
+    D -- yes --> CI["reminder: follow along,<br/>download the result and make the report"]
+    D -- no --> L{"make of the round target<br/>or go run of the runner,<br/>without -h / -n?"}
+    L -- no --> Z
+    L -- "yes, in the background" --> LATER["reminder: report when it ends"]
+    L -- yes --> NOW["reminder: report now"]
 ```
 
-O hook nunca falha o comando: qualquer erro termina em silêncio.
+The hook never fails the command: any error ends in silence.
 
-### 8. Diagramas interativos (Archify)
+### 8. Interactive diagrams (Archify)
 
-A pasta [`docs/arquitetura/`](docs/arquitetura/) tem os mesmos fluxos em versão detalhada, feitos com o
-Archify. Cada diagrama tem três arquivos: a especificação (`.json`, a fonte), a página interativa
-(`.html`, com zoom, busca, foco por parte, tema claro ou escuro e exportação em PNG ou SVG) e uma prévia
-(`.png`). Para usar a página, baixe o `.html` e abra no navegador; o GitHub mostra só o código dela.
+The folder [`docs/arquitetura/`](docs/arquitetura/) has the same flows in a detailed version, made with Archify.
+Each diagram has three files: the specification (`.json`, the source), the interactive page (`.html`, with zoom,
+search, focus by part, light or dark theme and export to PNG or SVG) and a preview (`.png`). To use the page,
+download the `.html` and open it in a browser; GitHub shows only its code.
 
-| Diagrama | O que mostra | Página | Fonte |
-|---|---|---|---|
-| Visão geral | o que mora no plugin, no projeto e fora dele, e como se ligam | [visao-geral.html](docs/arquitetura/visao-geral.html) | [json](docs/arquitetura/visao-geral.architecture.json) |
-| Publicação | branch, PR, checagens da CI, merge, tag, release e atualização | [publicacao.html](docs/arquitetura/publicacao.html) | [json](docs/arquitetura/publicacao.workflow.json) |
-| Preparar o projeto | os passos do `oracle-setup`, as três perguntas e onde ele para | [preparar-projeto.html](docs/arquitetura/preparar-projeto.html) | [json](docs/arquitetura/preparar-projeto.workflow.json) |
-| Entrevista e rodada | as perguntas do `oracle-runner`, o Disparar e o resultado | [entrevista-rodada.html](docs/arquitetura/entrevista-rodada.html) | [json](docs/arquitetura/entrevista-rodada.workflow.json) |
-| Rodada pelo GitHub | a sequência de mensagens entre pessoa, Claude, GitHub, runner e os dois sistemas | [rodada-github.html](docs/arquitetura/rodada-github.html) | [json](docs/arquitetura/rodada-github.sequence.json) |
+| diagram | what it shows | page | source |
+|---------|---------------|------|--------|
+| Overview | what lives in the plugin, in the project and outside, and how they connect | [visao-geral.html](docs/arquitetura/visao-geral.html) | [json](docs/arquitetura/visao-geral.architecture.json) |
+| Publishing | branch, PR, CI checks, merge, tag, release and update | [publicacao.html](docs/arquitetura/publicacao.html) | [json](docs/arquitetura/publicacao.workflow.json) |
+| Prepare the project | the steps of `oracle-setup`, the three questions and where it stops | [preparar-projeto.html](docs/arquitetura/preparar-projeto.html) | [json](docs/arquitetura/preparar-projeto.workflow.json) |
+| Interview and round | the questions of `oracle-runner`, the Disparar and the result | [entrevista-rodada.html](docs/arquitetura/entrevista-rodada.html) | [json](docs/arquitetura/entrevista-rodada.workflow.json) |
+| Round through GitHub | the message sequence between person, Claude, GitHub, runner and the two systems | [rodada-github.html](docs/arquitetura/rodada-github.html) | [json](docs/arquitetura/rodada-github.sequence.json) |
 
-![Visão geral](docs/arquitetura/visao-geral.png)
+![Overview](docs/arquitetura/visao-geral.png)
 
-![Preparar o projeto](docs/arquitetura/preparar-projeto.png)
+![Prepare the project](docs/arquitetura/preparar-projeto.png)
 
-![Entrevista e rodada](docs/arquitetura/entrevista-rodada.png)
+![Interview and round](docs/arquitetura/entrevista-rodada.png)
 
-![Rodada pelo GitHub](docs/arquitetura/rodada-github.png)
+![Round through GitHub](docs/arquitetura/rodada-github.png)
 
-![Publicação](docs/arquitetura/publicacao.png)
+![Publishing](docs/arquitetura/publicacao.png)
 
-As prévias são capturas de tela da página e podem cortar a parte de baixo dos diagramas mais altos; a
-página `.html` mostra tudo. Os botões e menus da página ficam em inglês, porque o Archify só traduz a
-interface para inglês e chinês; o conteúdo dos diagramas está em português.
+The previews are screenshots of the page and may cut the bottom of the taller diagrams; the `.html` page shows
+everything. The page's buttons and menus are in English, because Archify only translates its interface to English
+and Chinese; the content of the diagrams is in Portuguese.
 
-## Documentação
+## Documentation
 
-- [Manual de uso](docs/MANUAL-DE-USO.md): instalar, configurar, rodar e ler o report.
-- [Manual de funcionamento](docs/MANUAL-DE-FUNCIONAMENTO.md): como as peças funcionam por dentro.
+The manuals are in Portuguese.
+
+- [Manual de uso](docs/MANUAL-DE-USO.md): install, configure, run and read the report.
+- [Manual de funcionamento](docs/MANUAL-DE-FUNCIONAMENTO.md): how the pieces work inside.
 - [CHANGELOG](CHANGELOG.md).
 
-## Desenvolver
+## Update and uninstall
+
+Update (then start a new session):
+
+```
+claude plugin marketplace update plugin-oracle-test
+claude plugin update plugin-oracle-test@plugin-oracle-test
+```
+
+Uninstall:
+
+```
+claude plugin uninstall plugin-oracle-test@plugin-oracle-test
+claude plugin marketplace remove plugin-oracle-test
+```
+
+The `oracle-test.yml`, the guide and the history the plugin wrote stay in your projects; delete them yourself if
+you want.
+
+## Renamed from oracle-test
+
+Until 2.3.3 this plugin was `oracle-test`, installed from the marketplace `luke-oracle`. If you installed it under
+that name, remove the old install, then install it again with the commands above:
+
+```
+claude plugin uninstall oracle-test@luke-oracle
+claude plugin marketplace remove luke-oracle
+```
+
+The skills are the same; only the plugin name changed, so they now show as `plugin-oracle-test:oracle-setup`,
+`plugin-oracle-test:oracle-runner` and `plugin-oracle-test:report-whatsapp`. The `oracle-test.yml` of your projects
+is still valid.
+
+## Limits
+
+- The plugin does not bring the harness: without the runner `cmd/oracle-capture` (with `--filter`, `--json-file`
+  and `--summary-file`) and the scenarios, it says what is missing and stops.
+- Nothing runs without the interview and the final answer "Disparar".
+- A round with a filter is partial: it shows as partial and does not count in "compared with last time".
+- In a round in batches through GitHub, a batch without a report makes the report partial.
+
+See the [release notes](https://github.com/lukeware-hub/plugin-oracle-test/releases) and the
+[CHANGELOG](CHANGELOG.md) for what each version changed.
+
+## Privacy and safety
+
+- The credentials of the live round stay in the environment or in the repository secrets, never in a file or in the
+  chat. The plugin never fills in a credential field of the workflow and never shows a value.
+- The JSON of a local round goes to the system temporary folder and never stays in the project.
+- The plugin never sends a message: it builds the report text and, if you want, copies it to paste in the group.
+- `oracle-setup` opens the PR only with your OK; the merge is yours.
+
+## Develop and test
 
 ```bash
 python -I -m unittest discover -s tests -t tests
 claude plugin validate . && claude plugin validate plugins/oracle-test
 ```
 
-Licença: [MIT](LICENSE).
+The CI runs the tests on Ubuntu, Windows and macOS, with Python 3.10 and 3.13, and validates the marketplace and
+the plugin.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

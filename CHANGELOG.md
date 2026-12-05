@@ -2,6 +2,12 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões: [SemVer](https://semver.org/lang/pt-BR/).
 
+## [2.4.0] - 2026-12-04
+
+### Alterado
+- Marketplace e plugin renomeados para `plugin-oracle-test` (antes `luke-oracle` e `oracle-test`). Instale com `claude plugin install plugin-oracle-test@plugin-oracle-test`; as skills agora aparecem como `plugin-oracle-test:<skill>`.
+- README reescrito (EN e pt-BR).
+
 ## [2.3.3] - 2026-12-04
 
 ### Documentação

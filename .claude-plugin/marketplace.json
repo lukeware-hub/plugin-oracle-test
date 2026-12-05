@@ -1,5 +1,5 @@
 {
-  "name": "luke-oracle",
+  "name": "plugin-oracle-test",
   "owner": {
     "name": "lukeware-hub",
     "url": "https://github.com/lukeware-hub"
@@ -7,10 +7,10 @@
   "description": "Plugins para teste de comparação (oráculo) entre um sistema antigo e o sistema novo que o substitui.",
   "plugins": [
     {
-      "name": "oracle-test",
+      "name": "plugin-oracle-test",
       "source": "./plugins/oracle-test",
       "description": "Monta, roda e relata o teste oráculo (antigo x novo) em qualquer projeto com o harness oracle-capture, com report simples para o grupo.",
-      "version": "2.3.3"
+      "version": "2.4.0"
     }
   ]
 }

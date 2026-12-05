@@ -20,12 +20,12 @@ O plugin ajuda o Claude Code a preparar, rodar e explicar esse teste em qualquer
 
 ```bash
 claude plugin marketplace add lukeware-hub/plugin-oracle-test
-claude plugin install oracle-test@luke-oracle
+claude plugin install plugin-oracle-test@plugin-oracle-test
 ```
 
 ## Configurar um projeto (uma vez)
 
-Dentro do projeto, peça ao Claude: "prepara o projeto para o oracle" (ou `/oracle-test:oracle-setup`).
+Dentro do projeto, peça ao Claude: "prepara o projeto para o oracle" (ou `/plugin-oracle-test:oracle-setup`).
 Ele trabalha numa branch nova, a partir da branch principal atualizada, e faz tudo em ordem:
 
 1. Confere o harness e descobre as flags, os grupos de testes, os endpoints e o workflow do GitHub.
