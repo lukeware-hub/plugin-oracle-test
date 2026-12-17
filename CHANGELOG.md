@@ -2,6 +2,16 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões: [SemVer](https://semver.org/lang/pt-BR/).
 
+## [2.5.0] - 2026-12-17
+
+### Alterado
+- Custo de token: as 3 skills usam `disable-model-invocation: true` e descrições de uma linha; só rodam quando chamadas com `/plugin-oracle-test:<skill>` e não entram no contexto de sessões novas.
+- Uma skill não carrega mais outra: o runner pede ao usuário para digitar `/plugin-oracle-test:oracle-setup` ou `/plugin-oracle-test:report-whatsapp`.
+- `oracle-runner` lê só as linhas necessárias do guia (`grep -n`/`sed -n`), não o guia e `docs` inteiros.
+
+### Removido
+- Hook `PostToolUse`/`PostToolUseFailure` (`hook_after_oracle.py`), que rodava em todo comando Bash de toda sessão.
+
 ## [2.4.0] - 2026-12-04
 
 ### Alterado

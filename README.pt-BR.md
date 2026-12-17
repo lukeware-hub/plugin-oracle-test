@@ -317,6 +317,8 @@ flowchart LR
 
 ### 7. O lembrete automático (hook)
 
+> Removido na 2.5.0 (custo de token): não há mais hook; as skills só rodam por `/plugin-oracle-test:<skill>`.
+
 ```mermaid
 flowchart TD
     E(["comando Bash terminou"]) --> F{"tem oracle-test.yml<br/>nesta pasta ou acima,<br/>até a raiz do git?"}

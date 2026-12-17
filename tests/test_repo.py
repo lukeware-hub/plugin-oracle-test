@@ -45,11 +45,10 @@ class ManifestTest(unittest.TestCase):
         self.assertEqual(market["plugins"][0]["version"], plugin["version"])
         self.assertEqual(plugin["version"], first.group(1))
 
-    def test_hooks_use_launcher(self):
-        hooks = json.loads((PLUGIN / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]
-        self.assertEqual(set(hooks), {"PostToolUse", "PostToolUseFailure"})
-        for entries in hooks.values():
-            self.assertIn("run-py.sh", entries[0]["hooks"][0]["command"])
+    def test_no_hooks_and_explicit_only(self):
+        self.assertFalse((PLUGIN / "hooks").exists())
+        for skill in (PLUGIN / "skills").glob("*/SKILL.md"):
+            self.assertIn("disable-model-invocation: true", skill.read_text(encoding="utf-8"), skill)
 
     def test_skill_scripts_exist(self):
         for skill in (PLUGIN / "skills").glob("*/SKILL.md"):

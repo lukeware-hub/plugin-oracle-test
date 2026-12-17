@@ -1,7 +1,8 @@
 ---
 name: oracle-runner
-description: "Builds and runs the oracle test of any project that has the oracle-capture harness: the legacy system is the oracle, the runner sends the same request to legacy and new and compares the answers. Covers scenarios, the offline gate, safety guards, the live run (credentials only from the environment) and how to classify each difference. Reads oracle-test.yml. Use when: \"oracle\", \"teste oráculo\", \"rodar oracle\", \"paridade legado\", \"cenário oracle\", \"rodada viva\"."
+description: "Runs the oracle test (legacy x new) of a project with oracle-capture. Explicit use only: /plugin-oracle-test:oracle-runner."
 user-invocable: true
+disable-model-invocation: true
 ---
 
 # Oracle runner
@@ -11,9 +12,9 @@ sides and compares them. Talk to the user in pt-BR, in plain words. Explain any 
 
 ## 0. Load the project
 
-1. Find `oracle-test.yml` at the project root. If it is missing, run the `oracle-setup` skill first.
-2. Read the project guide (`guide`) and the files in `docs`. Domain rules come from there: routes,
-   precision, dates, known cases. This skill holds no project-specific rule.
+1. Find `oracle-test.yml` at the project root. If it is missing, stop and tell the user to type `/plugin-oracle-test:oracle-setup` (never load it yourself).
+2. Domain rules (routes, precision, dates, known cases) come from the project guide (`guide`). Do not read
+   it or `docs` whole: `grep -n` the endpoint or term you need and read only those lines (`sed -n a,bp`).
 3. Legacy version: if `legacy.snapshot` is set, check it with `git -C <snapshot> rev-parse --short HEAD`
    against `legacy.commit`. A mismatch goes into the report as a warning. Before a live run, ask whether
    the deployed legacy is `legacy.version`. If nobody confirms, the report says it was not confirmed.
@@ -171,7 +172,7 @@ options "Disparar", "Ajustar" (back to 5.1) and "Cancelar". Run only on "Dispara
      with "relatório incompleto: X de N lote(s)". Say which batches are missing (`gh run view <id>` lists the
      jobs) and that the report is partial. Never present a partial report as the full round.
 4. `dir="$(mktemp -d)"; gh run download <id> -n <live.ci.artifact_prefix><id> -D "$dir"`. The result is
-   `$dir/<live.ci.json_name>`. Then run `report-whatsapp` with it, `--link <run url>`, the WhatsApp
+   `$dir/<live.ci.json_name>`. Then tell the user to type `/plugin-oracle-test:report-whatsapp` with it, `--link <run url>`, the WhatsApp
    answer of 5.1 and, for the fallback of 5.4, the `--endpoint` and `--scenarios` arguments.
 
 ### 5.7 Run on this machine (only when allowed)
@@ -183,7 +184,7 @@ options "Disparar", "Ajustar" (back to 5.1) and "Cancelar". Run only on "Dispara
      `ORACLE_FILTER="<filter>" ORACLE_JSON_FILE="$json" ORACLE_ARGS="<extra flags>" make <live.make_target>`
    - Without it: `live.command` with `{filter}`, `{json_file}` and `{args}` replaced.
    - Extra flags only from the detected list, e.g. `--three-way`.
-3. Afterwards, always run the `report-whatsapp` skill with `$json` (with the WhatsApp answer of 5.1 and
+3. Afterwards, always tell the user to type `/plugin-oracle-test:report-whatsapp` with `$json` (with the WhatsApp answer of 5.1 and
    the 5.4 fallback arguments), even when the run failed or had differences. If the run broke before writing the JSON, quote the runner error (no secrets) and stop.
 
 ## 6. Classify each difference
