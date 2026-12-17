@@ -2,6 +2,13 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões: [SemVer](https://semver.org/lang/pt-BR/).
 
+## [2.6.0] - 2026-12-17
+
+### Adicionado
+- Bloco opcional `stage` no `oracle-test.yml` (`files`: glob de arquivos de etapa; `health`: URL da versão publicada), para quando outro fluxo registra a etapa oracle em arquivos. Sem o bloco, nada muda.
+- `scripts/migration_stage.py`: lista as unidades desses arquivos em `awaiting` ou `running` e grava `running`, `ok` ou `fail` com a evidência (resumo, paridade, ADR, link da execução). `ok` exige paridade 100% ou `known_diff` com ADR.
+- `oracle-runner` usa essas unidades na rodada, confere massa e versão antes de rodar e fecha cada unidade.
+
 ## [2.5.0] - 2026-12-17
 
 ### Alterado
