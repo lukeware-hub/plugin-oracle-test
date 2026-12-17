@@ -1,7 +1,8 @@
 ---
 name: oracle-setup
-description: "Prepares a project for the oracle test (legacy x new service comparison) end to end: checks the oracle-capture harness, writes oracle-test.yml, the project guide and the run history, adds the Makefile contract, lets the runner filter by endpoint, updates the legacy version, and opens a pull request with a checklist after the user says so. Use when: \"preparar o projeto\", \"preparar teste oráculo\", \"configurar oracle\", \"setup oracle\", \"oracle-test.yml\", or when oracle-runner finds no config."
+description: "Prepares a project for the oracle test (oracle-test.yml, guide, Makefile contract). Explicit use only: /plugin-oracle-test:oracle-setup."
 user-invocable: true
+disable-model-invocation: true
 ---
 
 # Oracle setup: prepare the project

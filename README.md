@@ -320,6 +320,8 @@ flowchart LR
 
 ### 7. The automatic reminder (hook)
 
+> Removed in 2.5.0 (token cost): there is no hook anymore; skills run only via `/plugin-oracle-test:<skill>`.
+
 ```mermaid
 flowchart TD
     E(["Bash command finished"]) --> F{"is there an oracle-test.yml<br/>in this folder or above,<br/>up to the git root?"}

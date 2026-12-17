@@ -1,7 +1,8 @@
 ---
 name: report-whatsapp
-description: "After an oracle test run, builds a short plain-language report for a chat group (WhatsApp formatting, pt-BR) that anyone understands, plus a four-sentence summary in the chat. Every number comes from a script. Use after every live oracle run (a hook reminds you) and when asked: \"report whatsapp\", \"report do oracle\", \"report pro grupo\", \"resumo da rodada\"."
+description: "Builds the plain-language WhatsApp report of an oracle run. Explicit use only: /plugin-oracle-test:report-whatsapp."
 user-invocable: true
+disable-model-invocation: true
 ---
 
 # Report for the group (oracle test)

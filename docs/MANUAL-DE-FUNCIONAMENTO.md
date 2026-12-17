@@ -79,6 +79,8 @@ Diferenças entre projetos (nome da flag de atestado, `--var`, categorias) são 
 
 ## 6. O hook
 
+> Removido na 2.5.0 (custo de token): não há mais hook; as skills só rodam por `/plugin-oracle-test:<skill>`.
+
 - Roda depois de todo comando Bash, com sucesso ou com falha, e termina em milissegundos.
 - Procura `oracle-test.yml` subindo as pastas até a raiz do git. Sem config, fica em silêncio.
 - Divide o comando por `&&`, `||`, `;`, `|` e quebras de linha e olha cada parte sozinha.
