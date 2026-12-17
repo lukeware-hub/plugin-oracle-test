@@ -18,7 +18,18 @@ sides and compares them. Talk to the user in pt-BR, in plain words. Explain any 
 3. Legacy version: if `legacy.snapshot` is set, check it with `git -C <snapshot> rev-parse --short HEAD`
    against `legacy.commit`. A mismatch goes into the report as a warning. Before a live run, ask whether
    the deployed legacy is `legacy.version`. If nobody confirms, the report says it was not confirmed.
-4. Flags and categories: run `sh "${CLAUDE_PLUGIN_ROOT}/scripts/run-py.sh" detect_harness.py --root .`
+4. Stage files (only when `stage.files` is set in the config; otherwise skip this item): run
+   `sh "${CLAUDE_PLUGIN_ROOT}/scripts/run-py.sh" migration_stage.py list --files "<stage.files>"`.
+   Each line is a unit that another workflow registered for this round (`status: awaiting`). When there is any,
+   the round is for those units: take each unit's routes from the project (guide, scenarios) for 5.1 question 3.
+   Before the live run, confirm both preconditions and stop if one fails: the test data exists in the target
+   environment (5.2), and the new service is up there with the expected version (`stage.health`, when set;
+   otherwise ask the user). Then `migration_stage.py set <unit> running --files "<stage.files>"`.
+   After the round (section 6), close each unit with `set <unit> ok --summary "<n>/<n> cenários" --parity 100%`
+   (or `--known-diff-adr <ADR>` for accepted differences only), or `set <unit> fail --summary "<cause>"`, always
+   with `--run-url` when it ran on GitHub. The stage file is the only project file this session writes. Never
+   set `ok` with a difference that has no ADR.
+5. Flags and categories: run `sh "${CLAUDE_PLUGIN_ROOT}/scripts/run-py.sh" detect_harness.py --root .`
    (with the config's runner, tags and scenarios). Use only flags it lists. The atestation flag is
    `attest_flag`, whose name changes between projects.
 

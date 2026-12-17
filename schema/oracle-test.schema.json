@@ -63,6 +63,14 @@
     },
     "guide": { "type": "string" },
     "docs": { "type": "array", "items": { "type": "string" } },
+    "stage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "files": { "type": "string" },
+        "health": { "type": "string" }
+      }
+    },
     "report": {
       "type": "object",
       "required": ["title", "history"],

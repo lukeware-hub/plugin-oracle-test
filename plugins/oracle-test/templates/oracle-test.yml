@@ -37,6 +37,10 @@ live:
 guide: docs/oracle/ORACLE.md       # regras do domínio deste projeto (rotas, precisão, casos conhecidos)
 docs: []                           # outros arquivos com decisões e pendências
 
+stage:                             # opcional: só se outro fluxo registra a etapa oracle em arquivos
+  files: ""                        # glob dos arquivos de etapa (frontmatter com status: awaiting|running|ok|fail)
+  health: ""                       # opcional: URL que mostra a versão publicada do serviço novo
+
 report:
   title: my-service
   intro: ""                        # opcional: troca a frase "O que é" do report
